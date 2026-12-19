@@ -67,8 +67,8 @@ Version plan for this package (each step is a tagged release; the version number
 - **0.1**: EPC: events, functions, connectors
 - **0.2**: extended EPC (eEPC): organisation units, data, systems, documents, process interfaces
 - **0.3** (done): function allocation (FAD), value-added chain and function tree diagrams
-- **0.4**: the oval ARIS organisational chart
-- **0.5**: process landscape (house) diagrams
+- **0.4** (done): notation themes (original, ARIS Express, Business Architect)
+- **0.5** (done): the oval ARIS organisational chart and the ARIS House
 - **0.6**: complete manual and examples
 - **0.9**: API freeze
 - **1.0**: stable release

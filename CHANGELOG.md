@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 - 2026-12-19
+
+- ARIS organizational chart: `\ArisSubFunctions` gains `dir=row` (bus) and `dir=col` (spine) layouts and `node=aris sub org`.
+- ARIS House: views joined by double arrows; the view labels (`\ArisHouseOrg`, ...) can list the model types.
+- Examples `ex-orgchart` and `ex-house`; the book's organizational chart is drawn with the package.
+
 ## 0.4.0 - 2026-12-19
 
 - Notation themes: `aris theme=original|express|architect` (per picture or with `\tikzset`), with vector icons, gradients and shadows reproducing the ARIS Express and ARIS Business Architect symbols.

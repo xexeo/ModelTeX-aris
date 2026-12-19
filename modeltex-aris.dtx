@@ -28,14 +28,14 @@
 % \fi
 %
 % \GetFileInfo{modeltex-aris.sty}
-% \title{The \textsf{modeltex-aris} package\\\large version 0.4.0}
+% \title{The \textsf{modeltex-aris} package\\\large version 0.5.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
 % \date{19 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-aris} draws Architecture of Integrated Information Systems (ARIS) diagrams
-% with TikZ on top of \textsf{modeltex-base}. Version~0.4.0 provides complete support for
+% with TikZ on top of \textsf{modeltex-base}. Version~0.5.0 provides complete support for
 % Event-driven Process Chains (EPC) and Extended EPCs (eEPC): hexagonal events, rounded
 % functions, logical connectors (\textsc{and} $\wedge$, \textsc{or} $\vee$, \textsc{xor} $\times$),
 % process interfaces, organizational units, IT/application systems, information objects,
@@ -174,6 +174,22 @@
 % \end{modeltexmanualexample}
 % \begin{center}\includegraphics[width=.8\textwidth]{docs/ex-fad.png}\end{center}
 %
+% \section{Organizational charts and the ARIS House}
+% The ARIS organizational chart is a tree of organizational units (ellipse with a bar). It is built with \cs{ArisSubFunctions}
+% using \texttt{node=aris sub org} and two layouts: \texttt{dir=row} (children in a row under the parent, joined by a bus) and
+% \texttt{dir=col} (children in a column, joined by a spine; \texttt{indent=} sets the offset).
+% \begin{verbatim}
+% \begin{epc}[aris tree line/.append style={draw=blue!60!black}]
+%   \ArisOrg[at={(0,0)}]{r}{Executive\\Board}
+%   \ArisSubFunctions[dir=row,dx=8,dy=1.9,node=aris sub org]{r}{a}{Sales, Production}
+%   \ArisSubFunctions[dir=col,indent=2.4,node=aris sub org]{a2}{d}{Purchasing, Storage}
+% \end{epc}
+% \end{verbatim}
+% \begin{center}\includegraphics[width=.75\textwidth]{docs/ex-orgchart.png}\end{center}
+% The \texttt{arishouse} environment draws the five views joined by double arrows. The labels are the macros
+% \cs{ArisHouseOrg}, \cs{ArisHouseData}, \cs{ArisHouseControl}, \cs{ArisHouseFunction} and \cs{ArisHouseOutput}; renew them to list the model types of each view.
+% \begin{center}\includegraphics[width=.75\textwidth]{docs/ex-house.png}\end{center}
+%
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
@@ -181,7 +197,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-aris}[2026/12/19 v0.4.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.5.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.geometric,shapes.symbols}
 \modeltexDefaultRoute{straight}
@@ -320,7 +336,7 @@
   aris assign/.style={thin,-},
   aris input/.style={thin,densely dashed,-{Stealth[length=2mm]}},
   aris output/.style={thin,densely dashed,-{Stealth[length=2mm]}},
-  aris view/.style={draw,minimum width=3.4cm,minimum height=1.5cm,align=center,font=\small\bfseries,fill=#1}}
+  aris view/.style={draw,minimum width=3.4cm,minimum height=1.7cm,align=center,font=\small\bfseries,fill=#1}}
 \newcommand\ArisOrg[3][]{\epc@mk{aris org unit}{#1}{#2}{#3}}
 \newcommand\ArisData[3][]{\epc@mk{aris data}{#1}{#2}{#3}}
 \newcommand\ArisDoc[3][]{\epc@mk{aris doc}{#1}{#2}{#3}}
@@ -372,25 +388,37 @@
 %    \end{modeltexmanualcode}
 % \cs{ArisSubFunctions}\oarg{dir, dx, dy, indent}\marg{parent}\marg{prefix}\marg{list}.
 %    \begin{modeltexmanualcode}
-\pgfqkeys{/aris/sub}{dir/.store in=\aris@sdir,dx/.store in=\aris@sdx,dy/.store in=\aris@sdy,indent/.store in=\aris@sind}
+\pgfqkeys{/aris/sub}{dir/.store in=\aris@sdir,dx/.store in=\aris@sdx,dy/.store in=\aris@sdy,
+  indent/.store in=\aris@sind,node/.store in=\aris@snode}
+\tikzset{aris sub org/.style={aris org unit,minimum width=2.9cm,minimum height=1.2cm,text width=1.9cm,font=\footnotesize}}
 \newcommand\ArisSubFunctions[4][]{\begingroup
-  \def\aris@sdir{down}\def\aris@sdx{4.6}\def\aris@sdy{1.35}\def\aris@sind{.55}\pgfqkeys{/aris/sub}{#1}%
+  \def\aris@sdir{down}\def\aris@sdx{4.6}\def\aris@sdy{1.35}\def\aris@sind{.55}\def\aris@snode{aris sub function}%
+  \pgfqkeys{/aris/sub}{#1}%
   \aris@cntlist{#4}\edef\aris@n{\the\aris@cnt}\aris@k=0
+  \def\aris@dd{down}\def\aris@dr{row}\def\aris@dc{col}%
   \aris@each{#4}{\aris@item}{%
     \advance\aris@k 1
-    \def\aris@dd{down}%
     \ifx\aris@sdir\aris@dd
       \pgfmathsetmacro\aris@X{\aris@sind}\pgfmathsetmacro\aris@Y{-\the\aris@k*\aris@sdy}%
+    \else\ifx\aris@sdir\aris@dc
+      \pgfmathsetmacro\aris@X{\aris@sind}\pgfmathsetmacro\aris@Y{-\the\aris@k*\aris@sdy}%
+    \else\ifx\aris@sdir\aris@dr
+      \pgfmathsetmacro\aris@X{(\the\aris@k-(\aris@n+1)/2)*\aris@sdx}\pgfmathsetmacro\aris@Y{-\aris@sdy}%
     \else
       \pgfmathsetmacro\aris@X{\aris@sdx}\pgfmathsetmacro\aris@Y{((\aris@n+1)/2-\the\aris@k)*\aris@sdy}%
-    \fi
-    \edef\aris@do{\noexpand\modeltexMake{aris sub function}{at={($(#2)+(\aris@X cm,\aris@Y cm)$)}}{#3\the\aris@k}{\unexpanded\expandafter{\aris@item}}}%
+    \fi\fi\fi
+    \edef\aris@do{\noexpand\modeltexMake{\aris@snode}{at={($(#2)+(\aris@X cm,\aris@Y cm)$)}}{#3\the\aris@k}{\unexpanded\expandafter{\aris@item}}}%
     \aris@do
     \ifx\aris@sdir\aris@dd
       \edef\aris@do{\noexpand\draw[aris tree line] ($(#2.south west)+(.35,0)$) |- (#3\the\aris@k.west);}%
+    \else\ifx\aris@sdir\aris@dc
+      \edef\aris@do{\noexpand\draw[aris tree line] (#2.south) |- (#3\the\aris@k.west);}%
+    \else\ifx\aris@sdir\aris@dr
+      \edef\aris@do{\noexpand\path ($(#2.south)!.5!(#3\the\aris@k.north)$) coordinate (aris@m#3\the\aris@k);
+        \noexpand\draw[aris tree line] (#2.south) -- (#2.south |- aris@m#3\the\aris@k) -| (#3\the\aris@k.north);}%
     \else
       \edef\aris@do{\noexpand\draw[aris tree line] (#2.east) -| ($(#2.east)!.5!(#3\the\aris@k.west)$) |- (#3\the\aris@k.west);}%
-    \fi
+    \fi\fi\fi
     \aris@do}%
   \endgroup}
 %    \end{modeltexmanualcode}
@@ -432,12 +460,17 @@
   \endgroup}
 %    \end{modeltexmanualcode}
 %    \begin{modeltexmanualcode}
+\tikzset{aris house arrow/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,gray!70!black}}
 \newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
-  \node[aris view=yellow!35,minimum width=11.4cm] (hOrg) at (0,3.2) {\ArisHouseOrg};
-  \node[aris view=cyan!15] (hData) at (-3.8,1.4) {\ArisHouseData};
+  \node[aris view=yellow!35,minimum width=13.4cm] (hOrg) at (0,3.9) {\ArisHouseOrg};
+  \node[aris view=cyan!15] (hData) at (-4.6,1.4) {\ArisHouseData};
   \node[aris view=green!15] (hControl) at (0,1.4) {\ArisHouseControl};
-  \node[aris view=red!12] (hFunction) at (3.8,1.4) {\ArisHouseFunction};
-  \node[aris view=orange!20,minimum width=11.4cm] (hOutput) at (0,-.4) {\ArisHouseOutput};
+  \node[aris view=red!12] (hFunction) at (4.6,1.4) {\ArisHouseFunction};
+  \node[aris view=orange!20,minimum width=13.4cm] (hOutput) at (0,-1.1) {\ArisHouseOutput};
+  \draw[aris house arrow] (hOrg.south) -- (hControl.north);
+  \draw[aris house arrow] (hData.east) -- (hControl.west);
+  \draw[aris house arrow] (hControl.east) -- (hFunction.west);
+  \draw[aris house arrow] (hControl.south) -- (hOutput.north);
   \begingroup}{\endgroup\endtikzpicture\endgroup}
 %    \end{modeltexmanualcode}
 % \iffalse
