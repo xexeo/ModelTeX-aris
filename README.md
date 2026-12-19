@@ -35,13 +35,32 @@ Every diagram has two languages: an **easy language** (short commands) and a **T
 
 Everything comes from `modeltex-aris.dtx` (literate program). `modeltex-aris.ins` is written by hand; `latex modeltex-aris.ins` generates `modeltex-aris.sty`, and `lualatex modeltex-aris.dtx` (twice) typesets the manual.
 
+## Examples
+
+![Value-added chain](docs/ex-chain.png)
+
+```latex
+\begin{epc}
+  \ArisChainRow[at={(0,0)}]{v}{Procure, Produce, Sell, Service}
+  \ArisSubFunctions[dir=down]{v1}{p}{Select supplier, Order goods}
+  \ArisSupport[at={(4.95,-6.3)},minimum width=13.4cm]{m}{Management and support}
+\end{epc}
+```
+
+![Function allocation diagram](docs/ex-fad.png)
+
+```latex
+\ArisFAD[org={o1/Sales Dept.}, goal={g1/Deliver in 48~h}, sys={s1/ERP},
+         data={d1/Customer}, doc={dc1/Invoice}]{f}{Process order}
+```
+
 ## Roadmap to 1.0
 
 Version plan for this package (each step is a tagged release; the version number grows by 0.0.1 for fixes between steps):
 
 - **0.1**: EPC: events, functions, connectors
 - **0.2**: extended EPC (eEPC): organisation units, data, systems, documents, process interfaces
-- **0.3**: function allocation and value-added chain diagrams
+- **0.3** (done): function allocation (FAD), value-added chain and function tree diagrams
 - **0.4**: the oval ARIS organisational chart
 - **0.5**: process landscape (house) diagrams
 - **0.6**: complete manual and examples

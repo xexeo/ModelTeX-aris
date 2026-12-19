@@ -14,7 +14,13 @@
 \usepackage[T1]{fontenc}
 \ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern}
+\usepackage{graphicx}
 \usepackage{modeltex-aris}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
   \DocInput{modeltex-aris.dtx}
 \end{document}
@@ -22,14 +28,14 @@
 % \fi
 %
 % \GetFileInfo{modeltex-aris.sty}
-% \title{The \textsf{modeltex-aris} package\\\large version 0.2.0}
+% \title{The \textsf{modeltex-aris} package\\\large version 0.3.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
 % \date{19 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-aris} draws Architecture of Integrated Information Systems (ARIS) diagrams
-% with TikZ on top of \textsf{modeltex-base}. Version~0.2.0 provides complete support for
+% with TikZ on top of \textsf{modeltex-base}. Version~0.3.0 provides complete support for
 % Event-driven Process Chains (EPC) and Extended EPCs (eEPC): hexagonal events, rounded
 % functions, logical connectors (\textsc{and} $\wedge$, \textsc{or} $\vee$, \textsc{xor} $\times$),
 % process interfaces, organizational units, IT/application systems, information objects,
@@ -110,7 +116,7 @@
 % The diagram below illustrates an eEPC order-verification fragment combining an event, a
 % function, an organizational unit, an IT system, a document, an information object, an
 % \textsc{xor} split, and a process interface handoff:
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \begin{eepc}
 %   \EpcEvent[at={(0,0)}]{e1}{Order received}
 %   \EpcFunction[at={(0,-1.8)}]{f1}{Verify order}
@@ -127,7 +133,7 @@
 %   \ArisAssoc[label pos=n,label at=0.45]{s1.w}{f1.e}{uses}
 %   \ArisInput[label pos=s,label at=0.45]{d1.w}{f1.e}{reads}
 % \end{eepc}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 % \begin{center}
 % \begin{eepc}
 %   \EpcEvent[at={(0,0)}]{e1}{Order received}
@@ -147,23 +153,44 @@
 % \end{eepc}
 % \end{center}
 %
+% \section{Value-added chains, function trees and FAD}
+% \DescribeMacro{\ArisChainRow}\cs{ArisChainRow}\oarg{at, gap}\marg{prefix}\marg{names} draws a row of chevrons named \meta{prefix}1, \meta{prefix}2, \ldots;
+% \DescribeMacro{\ArisSupport}\cs{ArisSupport}\oarg{at, minimum width}\marg{id}\marg{text} draws a support bar;
+% \DescribeMacro{\ArisSubFunctions}\cs{ArisSubFunctions}\oarg{dir=down\textbar{}right, dx, dy, indent}\marg{parent}\marg{prefix}\marg{names} decomposes a node into functions (a function tree);
+% \DescribeMacro{\ArisFAD}\cs{ArisFAD}\oarg{at, org, goal, sys, data, doc}\marg{id}\marg{function} draws a function allocation diagram, each object written \meta{id}\texttt{/}\meta{text}.
+% \begin{modeltexmanualexample}
+% \begin{epc}
+%   \ArisChainRow[at={(0,0)}]{v}{Procure, Produce, Sell, Service}
+%   \ArisSubFunctions[dir=down]{v1}{p}{Select supplier, Order goods}
+%   \ArisSupport[at={(5,-5.2)},minimum width=13.5cm]{m}{Management and support}
+% \end{epc}
+% \end{modeltexmanualexample}
+% \begin{center}\includegraphics[width=.8\textwidth]{docs/ex-chain.png}\end{center}
+% \begin{modeltexmanualexample}
+% \begin{epc}
+%   \ArisFAD[org={o1/Sales Dept.}, goal={g1/Deliver in 48 h}, sys={s1/ERP},
+%            data={d1/Customer}, doc={dc1/Invoice}]{f}{Process\\order}
+% \end{epc}
+% \end{modeltexmanualexample}
+% \begin{center}\includegraphics[width=.8\textwidth]{docs/ex-fad.png}\end{center}
+%
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
 %<*package>
 % \fi
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-aris}[2026/12/19 v0.2.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.3.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.geometric,shapes.symbols}
 \modeltexDefaultRoute{straight}
 \def\epc@sym{}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Core EPC and Process Interface node and flow styles. Using \texttt{signal} from
 % \texttt{shapes.symbols} allows \texttt{color=} (\texttt{fill=}) and border strokes to
 % render without bounding-box clipping.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \tikzset{
   epc event/.style={draw,signal,signal to=west and east,signal pointer angle=110,fill=magenta!15,
     minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,inner sep=3pt,font=\small},
@@ -185,10 +212,10 @@
 \newcommand\EpcXor[2][]{\epc@mk{epc connector}{#1}{#2}{$\times$}}
 \newcommand\EpcInterface[3][]{\epc@mk{epc interface}{#1}{#2}{#3}}
 \newcommand\ArisInterface[3][]{\epc@mk{aris interface}{#1}{#2}{#3}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Link helper forwarding \textsf{modeltex-base} routing and label keys while preserving
 % each ARIS link's base style and supporting bare TikZ flags in \oarg{keys}.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\aris@lrt{}\def\aris@lstyle{}
 \def\aris@novalue{\pgfkeysnovalue}
 \pgfqkeys{/aris/link}{
@@ -212,9 +239,9 @@
   \expandafter\modeltexLink\expandafter[\aris@opts]{#3}{#4}{#5}%
   \endgroup}
 \newcommand\EpcFlow[4][]{\aris@link{epc flow}{#1}{#2}{#3}{#4}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Extended EPC (eEPC) objects, documents, value-added chain chevrons, ARIS House, and links.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \tikzset{
   aris org unit/.style={draw,ellipse,fill=yellow!35,minimum width=3.3cm,minimum height=1.55cm,text width=2.0cm,
     align=center,inner sep=2pt,font=\small,
@@ -249,6 +276,103 @@
 \newcommand\ArisHouseOrg{Organization}\newcommand\ArisHouseData{Data}
 \newcommand\ArisHouseControl{Control}\newcommand\ArisHouseFunction{Function}
 \newcommand\ArisHouseOutput{Output}
+%    \end{modeltexmanualcode}
+% \subsection{Value-added chains, function trees and function allocation diagrams}
+% Three more model types of the ARIS House are built from the same objects.
+% A \emph{value-added chain diagram} is a row of chevrons, built by \cs{ArisChainRow};
+% \cs{ArisSupport} adds a bar (management or support processes).
+% A \emph{function tree} (or the decomposition of a chevron) is built by \cs{ArisSubFunctions}, in two layouts:
+% \texttt{dir=right} (the classical left-to-right tree with a bracket) and \texttt{dir=down} (an indented column below the parent).
+% A \emph{function allocation diagram} (FAD) puts one function in the centre and the objects allocated to it around it, by \cs{ArisFAD}.
+%    \begin{modeltexmanualcode}
+\usetikzlibrary{calc}
+\tikzset{
+  aris support/.style={draw,fill=gray!15,minimum width=10cm,minimum height=.9cm,align=center,font=\small\bfseries},
+  aris sub function/.style={epc function,minimum width=2.4cm,text width=1.9cm,minimum height=1cm,font=\footnotesize},
+  aris tree line/.style={thin}}
+\newcommand\ArisSupport[3][]{\epc@mk{aris support}{#1}{#2}{#3}}
+\newcount\aris@k\newcount\aris@cnt
+\def\aris@each#1#2#3{\@for#2:=#1\do{\ifx#2\@empty\else#3\fi}}
+\def\aris@split#1/#2/#3\relax{\edef\aris@iid{\zap@space#1 \@empty}\def\aris@itxt{#2}}
+\def\aris@cntlist#1{\aris@cnt=0 \def\aris@tmp{#1}%
+  \ifx\aris@tmp\@empty\else\aris@each{#1}{\aris@item}{\advance\aris@cnt 1 }\fi}
+%    \end{modeltexmanualcode}
+% (The base \cs{modeltexEach} deletes all spaces, so \cs{aris@each} keeps the spaces inside the names.)
+% \cs{ArisChainRow}\oarg{at, gap}\marg{prefix}\marg{list}: chevrons \meta{prefix}1, \meta{prefix}2, \dots, from a comma list of names.
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/aris/row}{at/.store in=\aris@rat,gap/.store in=\aris@rgap}
+\newcommand\ArisChainRow[3][]{\begingroup
+  \def\aris@rat{(0,0)}\def\aris@rgap{3.3}\pgfqkeys{/aris/row}{#1}%
+  \aris@k=0
+  \aris@each{#3}{\aris@item}{%
+    \advance\aris@k 1
+    \pgfmathsetmacro\aris@x{(\the\aris@k-1)*\aris@rgap}%
+    \edef\aris@do{\noexpand\ArisChain[at={($\aris@rat+(\aris@x cm,0)$)}]{#2\the\aris@k}{\unexpanded\expandafter{\aris@item}}}%
+    \aris@do}%
+  \endgroup}
+%    \end{modeltexmanualcode}
+% \cs{ArisSubFunctions}\oarg{dir, dx, dy, indent}\marg{parent}\marg{prefix}\marg{list}.
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/aris/sub}{dir/.store in=\aris@sdir,dx/.store in=\aris@sdx,dy/.store in=\aris@sdy,indent/.store in=\aris@sind}
+\newcommand\ArisSubFunctions[4][]{\begingroup
+  \def\aris@sdir{down}\def\aris@sdx{4.6}\def\aris@sdy{1.35}\def\aris@sind{.55}\pgfqkeys{/aris/sub}{#1}%
+  \aris@cntlist{#4}\edef\aris@n{\the\aris@cnt}\aris@k=0
+  \aris@each{#4}{\aris@item}{%
+    \advance\aris@k 1
+    \def\aris@dd{down}%
+    \ifx\aris@sdir\aris@dd
+      \pgfmathsetmacro\aris@X{\aris@sind}\pgfmathsetmacro\aris@Y{-\the\aris@k*\aris@sdy}%
+    \else
+      \pgfmathsetmacro\aris@X{\aris@sdx}\pgfmathsetmacro\aris@Y{((\aris@n+1)/2-\the\aris@k)*\aris@sdy}%
+    \fi
+    \edef\aris@do{\noexpand\modeltexMake{aris sub function}{at={($(#2)+(\aris@X cm,\aris@Y cm)$)}}{#3\the\aris@k}{\unexpanded\expandafter{\aris@item}}}%
+    \aris@do
+    \ifx\aris@sdir\aris@dd
+      \edef\aris@do{\noexpand\draw[aris tree line] ($(#2.south west)+(.35,0)$) |- (#3\the\aris@k.west);}%
+    \else
+      \edef\aris@do{\noexpand\draw[aris tree line] (#2.east) -| ($(#2.east)!.5!(#3\the\aris@k.west)$) |- (#3\the\aris@k.west);}%
+    \fi
+    \aris@do}%
+  \endgroup}
+%    \end{modeltexmanualcode}
+% \cs{ArisFAD}\oarg{at, org, goal, sys, data, doc, dx, dy}\marg{id}\marg{function}: organization units to the left, goals above, systems below, data and documents to the right; each item is \meta{id}\texttt{/}\meta{text}.
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/aris/fad}{at/.store in=\aris@fat,org/.store in=\aris@forg,goal/.store in=\aris@fgoal,
+  sys/.store in=\aris@fsys,data/.store in=\aris@fdata,doc/.store in=\aris@fdoc,
+  dx/.store in=\aris@fdx,dy/.store in=\aris@fdy,dr/.store in=\aris@fdr}
+\def\aris@fadput#1#2#3#4#5{%
+  \def\aris@tmp{#2}\ifx\aris@tmp\@empty\else
+  \aris@k=0
+  \aris@each{#2}{\aris@item}{%
+    \advance\aris@k 1
+    \expandafter\aris@split\aris@item//\relax
+    \pgfmathsetmacro\aris@pos{#4+\the\aris@k-(#5+1)/2}%
+    \if#3l\pgfmathsetmacro\aris@X{-\aris@fdx}\pgfmathsetmacro\aris@Y{-\aris@pos*\aris@fdy}\fi
+    \if#3r\pgfmathsetmacro\aris@X{\aris@fdx}\pgfmathsetmacro\aris@Y{-\aris@pos*\aris@fdy}\fi
+    \if#3u\pgfmathsetmacro\aris@X{\aris@pos*\aris@fdr}\pgfmathsetmacro\aris@Y{\aris@fdy*1.15}\fi
+    \if#3d\pgfmathsetmacro\aris@X{\aris@pos*\aris@fdr}\pgfmathsetmacro\aris@Y{-\aris@fdy*1.15}\fi
+    \edef\aris@do{\noexpand#1[at={($(\aris@fid)+(\aris@X cm,\aris@Y cm)$)}]{\aris@iid}{\unexpanded\expandafter{\aris@itxt}}%
+      \noexpand\ArisAssign{\aris@fid}{\aris@iid}}%
+    \aris@do}\fi}
+\newcommand\ArisFAD[3][]{\begingroup
+  \def\aris@fat{(0,0)}\def\aris@forg{}\def\aris@fgoal{}\def\aris@fsys{}\def\aris@fdata{}\def\aris@fdoc{}%
+  \def\aris@fdx{5}\def\aris@fdy{1.9}\def\aris@fdr{3.6}\pgfqkeys{/aris/fad}{#1}%
+  \def\aris@fid{#2}%
+  \edef\aris@do{\noexpand\EpcFunction[at={\aris@fat}]{#2}{\unexpanded{#3}}}\aris@do
+  \aris@cntlist{\aris@forg}\edef\aris@nl{\the\aris@cnt}
+  \aris@cntlist{\aris@fgoal}\edef\aris@nu{\the\aris@cnt}
+  \aris@cntlist{\aris@fsys}\edef\aris@nd{\the\aris@cnt}
+  \aris@cntlist{\aris@fdata}\edef\aris@nrd{\the\aris@cnt}
+  \aris@cntlist{\aris@fdoc}\edef\aris@nrc{\the\aris@cnt}
+  \pgfmathtruncatemacro\aris@nr{\aris@nrd+\aris@nrc}%
+  \expandafter\aris@fadput\expandafter\ArisOrg\expandafter{\aris@forg}{l}{0}{\aris@nl}
+  \expandafter\aris@fadput\expandafter\ArisGoal\expandafter{\aris@fgoal}{u}{0}{\aris@nu}
+  \expandafter\aris@fadput\expandafter\ArisSystem\expandafter{\aris@fsys}{d}{0}{\aris@nd}
+  \expandafter\aris@fadput\expandafter\ArisData\expandafter{\aris@fdata}{r}{0}{\aris@nr}
+  \expandafter\aris@fadput\expandafter\ArisDoc\expandafter{\aris@fdoc}{r}{\aris@nrd}{\aris@nr}
+  \endgroup}
+%    \end{modeltexmanualcode}
+%    \begin{modeltexmanualcode}
 \newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
   \node[aris view=yellow!35,minimum width=11.4cm] (hOrg) at (0,3.2) {\ArisHouseOrg};
   \node[aris view=cyan!15] (hData) at (-3.8,1.4) {\ArisHouseData};
@@ -256,7 +380,7 @@
   \node[aris view=red!12] (hFunction) at (3.8,1.4) {\ArisHouseFunction};
   \node[aris view=orange!20,minimum width=11.4cm] (hOutput) at (0,-.4) {\ArisHouseOutput};
   \begingroup}{\endgroup\endtikzpicture\endgroup}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi

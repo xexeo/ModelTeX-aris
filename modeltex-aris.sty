@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-aris.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-aris}[2026/12/19 v0.2.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.3.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.geometric,shapes.symbols}
 \modeltexDefaultRoute{straight}
@@ -95,6 +95,82 @@
 \newcommand\ArisHouseOrg{Organization}\newcommand\ArisHouseData{Data}
 \newcommand\ArisHouseControl{Control}\newcommand\ArisHouseFunction{Function}
 \newcommand\ArisHouseOutput{Output}
+\usetikzlibrary{calc}
+\tikzset{
+  aris support/.style={draw,fill=gray!15,minimum width=10cm,minimum height=.9cm,align=center,font=\small\bfseries},
+  aris sub function/.style={epc function,minimum width=2.4cm,text width=1.9cm,minimum height=1cm,font=\footnotesize},
+  aris tree line/.style={thin}}
+\newcommand\ArisSupport[3][]{\epc@mk{aris support}{#1}{#2}{#3}}
+\newcount\aris@k\newcount\aris@cnt
+\def\aris@each#1#2#3{\@for#2:=#1\do{\ifx#2\@empty\else#3\fi}}
+\def\aris@split#1/#2/#3\relax{\edef\aris@iid{\zap@space#1 \@empty}\def\aris@itxt{#2}}
+\def\aris@cntlist#1{\aris@cnt=0 \def\aris@tmp{#1}%
+  \ifx\aris@tmp\@empty\else\aris@each{#1}{\aris@item}{\advance\aris@cnt 1 }\fi}
+\pgfqkeys{/aris/row}{at/.store in=\aris@rat,gap/.store in=\aris@rgap}
+\newcommand\ArisChainRow[3][]{\begingroup
+  \def\aris@rat{(0,0)}\def\aris@rgap{3.3}\pgfqkeys{/aris/row}{#1}%
+  \aris@k=0
+  \aris@each{#3}{\aris@item}{%
+    \advance\aris@k 1
+    \pgfmathsetmacro\aris@x{(\the\aris@k-1)*\aris@rgap}%
+    \edef\aris@do{\noexpand\ArisChain[at={($\aris@rat+(\aris@x cm,0)$)}]{#2\the\aris@k}{\unexpanded\expandafter{\aris@item}}}%
+    \aris@do}%
+  \endgroup}
+\pgfqkeys{/aris/sub}{dir/.store in=\aris@sdir,dx/.store in=\aris@sdx,dy/.store in=\aris@sdy,indent/.store in=\aris@sind}
+\newcommand\ArisSubFunctions[4][]{\begingroup
+  \def\aris@sdir{down}\def\aris@sdx{4.6}\def\aris@sdy{1.35}\def\aris@sind{.55}\pgfqkeys{/aris/sub}{#1}%
+  \aris@cntlist{#4}\edef\aris@n{\the\aris@cnt}\aris@k=0
+  \aris@each{#4}{\aris@item}{%
+    \advance\aris@k 1
+    \def\aris@dd{down}%
+    \ifx\aris@sdir\aris@dd
+      \pgfmathsetmacro\aris@X{\aris@sind}\pgfmathsetmacro\aris@Y{-\the\aris@k*\aris@sdy}%
+    \else
+      \pgfmathsetmacro\aris@X{\aris@sdx}\pgfmathsetmacro\aris@Y{((\aris@n+1)/2-\the\aris@k)*\aris@sdy}%
+    \fi
+    \edef\aris@do{\noexpand\modeltexMake{aris sub function}{at={($(#2)+(\aris@X cm,\aris@Y cm)$)}}{#3\the\aris@k}{\unexpanded\expandafter{\aris@item}}}%
+    \aris@do
+    \ifx\aris@sdir\aris@dd
+      \edef\aris@do{\noexpand\draw[aris tree line] ($(#2.south west)+(.35,0)$) |- (#3\the\aris@k.west);}%
+    \else
+      \edef\aris@do{\noexpand\draw[aris tree line] (#2.east) -| ($(#2.east)!.5!(#3\the\aris@k.west)$) |- (#3\the\aris@k.west);}%
+    \fi
+    \aris@do}%
+  \endgroup}
+\pgfqkeys{/aris/fad}{at/.store in=\aris@fat,org/.store in=\aris@forg,goal/.store in=\aris@fgoal,
+  sys/.store in=\aris@fsys,data/.store in=\aris@fdata,doc/.store in=\aris@fdoc,
+  dx/.store in=\aris@fdx,dy/.store in=\aris@fdy,dr/.store in=\aris@fdr}
+\def\aris@fadput#1#2#3#4#5{%
+  \def\aris@tmp{#2}\ifx\aris@tmp\@empty\else
+  \aris@k=0
+  \aris@each{#2}{\aris@item}{%
+    \advance\aris@k 1
+    \expandafter\aris@split\aris@item//\relax
+    \pgfmathsetmacro\aris@pos{#4+\the\aris@k-(#5+1)/2}%
+    \if#3l\pgfmathsetmacro\aris@X{-\aris@fdx}\pgfmathsetmacro\aris@Y{-\aris@pos*\aris@fdy}\fi
+    \if#3r\pgfmathsetmacro\aris@X{\aris@fdx}\pgfmathsetmacro\aris@Y{-\aris@pos*\aris@fdy}\fi
+    \if#3u\pgfmathsetmacro\aris@X{\aris@pos*\aris@fdr}\pgfmathsetmacro\aris@Y{\aris@fdy*1.15}\fi
+    \if#3d\pgfmathsetmacro\aris@X{\aris@pos*\aris@fdr}\pgfmathsetmacro\aris@Y{-\aris@fdy*1.15}\fi
+    \edef\aris@do{\noexpand#1[at={($(\aris@fid)+(\aris@X cm,\aris@Y cm)$)}]{\aris@iid}{\unexpanded\expandafter{\aris@itxt}}%
+      \noexpand\ArisAssign{\aris@fid}{\aris@iid}}%
+    \aris@do}\fi}
+\newcommand\ArisFAD[3][]{\begingroup
+  \def\aris@fat{(0,0)}\def\aris@forg{}\def\aris@fgoal{}\def\aris@fsys{}\def\aris@fdata{}\def\aris@fdoc{}%
+  \def\aris@fdx{5}\def\aris@fdy{1.9}\def\aris@fdr{3.6}\pgfqkeys{/aris/fad}{#1}%
+  \def\aris@fid{#2}%
+  \edef\aris@do{\noexpand\EpcFunction[at={\aris@fat}]{#2}{\unexpanded{#3}}}\aris@do
+  \aris@cntlist{\aris@forg}\edef\aris@nl{\the\aris@cnt}
+  \aris@cntlist{\aris@fgoal}\edef\aris@nu{\the\aris@cnt}
+  \aris@cntlist{\aris@fsys}\edef\aris@nd{\the\aris@cnt}
+  \aris@cntlist{\aris@fdata}\edef\aris@nrd{\the\aris@cnt}
+  \aris@cntlist{\aris@fdoc}\edef\aris@nrc{\the\aris@cnt}
+  \pgfmathtruncatemacro\aris@nr{\aris@nrd+\aris@nrc}%
+  \expandafter\aris@fadput\expandafter\ArisOrg\expandafter{\aris@forg}{l}{0}{\aris@nl}
+  \expandafter\aris@fadput\expandafter\ArisGoal\expandafter{\aris@fgoal}{u}{0}{\aris@nu}
+  \expandafter\aris@fadput\expandafter\ArisSystem\expandafter{\aris@fsys}{d}{0}{\aris@nd}
+  \expandafter\aris@fadput\expandafter\ArisData\expandafter{\aris@fdata}{r}{0}{\aris@nr}
+  \expandafter\aris@fadput\expandafter\ArisDoc\expandafter{\aris@fdoc}{r}{\aris@nrd}{\aris@nr}
+  \endgroup}
 \newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
   \node[aris view=yellow!35,minimum width=11.4cm] (hOrg) at (0,3.2) {\ArisHouseOrg};
   \node[aris view=cyan!15] (hData) at (-3.8,1.4) {\ArisHouseData};
