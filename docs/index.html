@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>aris-magic — ARIS & EPC Diagrams for LaTeX & TikZ</title>
-  <meta name="description" content="Event-driven Process Chains (EPC) and ARIS House views for LaTeX and TikZ.">
+  <title>modeltex-aris — ARIS &amp; EPC Diagrams for LaTeX &amp; TikZ</title>
+  <meta name="description" content="Event-driven Process Chains (EPC), Extended EPC (eEPC), process interfaces, value-added chains, and ARIS House views for LaTeX and TikZ.">
   <meta name="author" content="Geraldo Xexéo">
-  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/aris-magic/">
-  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/aris-magic/pt/">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-aris/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-aris/pt/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="mtx-bar" id="modeltex-bar"><div class="wrap mtx-inner"><a class="mtx-brand" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><span class="mtx-tag">Diagrams for LaTeX &amp; TikZ</span><span class="mtx-links" aria-label="All packages"><a href="https://xexeo.github.io/ModelTeX-bpmn/">BPMN</a><a href="https://xexeo.github.io/ModelTeX-uml/">UML</a><a href="https://xexeo.github.io/ModelTeX-er/">ER</a><a href="https://xexeo.github.io/ModelTeX-dfd/">DFD</a><a href="https://xexeo.github.io/ModelTeX-idef/">IDEF</a><a href="https://xexeo.github.io/ModelTeX-pertcpm/">PERT/CPM</a><a href="https://xexeo.github.io/ModelTeX-aris/">ARIS</a><a href="https://xexeo.github.io/ModelTeX-organogram/">Organogram</a><a href="https://xexeo.github.io/ModelTeX-archimate/">ArchiMate</a></span></div></div>
   <header class="site-header">
     <div class="wrap nav">
       <a class="nav-brand" href="./">
-        <img src="favicon.svg" alt="aris-magic icon">
-        <span>aris<span class="suffix">-magic</span></span>
+        <img src="favicon.svg" alt="modeltex-aris icon">
+        <span>ModelTeX<span class="suffix">-aris</span></span>
       </a>
       <nav class="nav-links">
         <a href="#overview">Overview</a>
+        <a href="#examples">Examples</a>
         <a href="#languages">Languages</a>
         <a href="#install">Install</a>
         <a href="#family">Family</a>
-        <a class="nav-hub" href="https://xexeo.github.io/modeltex/">ModelTeX</a>
-        <a href="https://github.com/xexeo/aris-magic" rel="noopener" target="_blank">GitHub ↗</a>
+        <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+        <a href="https://github.com/xexeo/ModelTeX-aris" rel="noopener" target="_blank">GitHub ↗</a>
         <span class="lang-switch" aria-label="Language">
-          <a href="./" aria-current="page">EN</a>
-          <a href="pt/">PT-BR</a>
+          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
         </span>
       </nav>
     </div>
@@ -37,18 +39,19 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-logo-wrap">
-          <img class="hero-logo" src="logo.png" alt="aris-magic logo">
+          <img class="hero-logo" src="logo.png" alt="modeltex-aris logo">
         </div>
         <div class="badges">
-          <span class="badge wip">Work in Progress</span>
+          <span class="badge stable">v0.2.0</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
         </div>
         <h1>ARIS / EPC diagrams for LaTeX, drawn with TikZ</h1>
-        <p class="lead">Model Event-driven Process Chains (EPC) with events, functions, logical connectors (AND, OR, XOR) and ARIS House architectural views cleanly in LaTeX.</p>
+        <p class="lead">Model Event-driven Process Chains (EPC) and Extended EPCs (eEPC) with events, functions, logical connectors (AND, OR, XOR), organizational units, IT systems, documents, process interfaces, and ARIS House views cleanly in LaTeX.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/xexeo/aris-magic" rel="noopener" target="_blank">Source on GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/modeltex/">ModelTeX Catalog ↗</a>
+          <a class="btn btn-primary" href="manual.pdf">Manual (PDF)</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-aris" rel="noopener" target="_blank">Source on GitHub ↗</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX Catalog ↗</a>
         </div>
       </div>
     </section>
@@ -56,77 +59,101 @@
     <section class="alt" id="overview">
       <div class="wrap">
         <h2 class="sec-title">What it is</h2>
-        <p class="sec-sub">Part of the ModelTeX family, built on base-magic for shared nodes, links, routing and arrow-label keys.</p>
+        <p class="sec-sub">Part of the ModelTeX family, built on <code>modeltex-base</code> for shared nodes, links, routing, anchors, and arrow-label keys.</p>
         <div class="cards-3">
           <article class="card">
-            <span class="pill-tag">EPC Flow</span>
-            <h3>Events & functions</h3>
-            <p>Classic hexagonal events, rounded function rectangles and control-flow connections for business process modeling.</p>
+            <span class="pill-tag">EPC Core</span>
+            <h3>Events, functions &amp; logic</h3>
+            <p>Hexagonal events, green rounded function boxes, circular AND ($\wedge$), OR ($\vee$), and XOR ($\times$) connectors, and pentagonal process interface handoffs.</p>
           </article>
           <article class="card">
-            <span class="pill-tag">Logic</span>
-            <h3>AND, OR & XOR connectors</h3>
-            <p>Circular rule connectors for branching and merging process paths cleanly.</p>
+            <span class="pill-tag">eEPC &amp; FAD</span>
+            <h3>Org units, IT systems &amp; data</h3>
+            <p>Yellow ovals with vertical bar for organizational units, blue double-bordered IT systems, information clusters, wavy documents, and assignment/input/output links.</p>
           </article>
           <article class="card">
             <span class="pill-tag">ARIS House</span>
-            <h3>Multi-view alignment</h3>
-            <p>Support for organizational, data, function, control and product/service perspectives.</p>
+            <h3>Value chains &amp; multi-view</h3>
+            <p>Value-added chain chevrons, the five-view ARIS House environment, and an oval <code>aris org unit</code> style compatible with <code>modeltex-organogram</code>.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="languages">
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Rendered examples</h2>
+        <p class="sec-sub">Compiled directly from <code>examples/ex-epc.tex</code>, <code>examples/ex-eepc.tex</code>, and <code>examples/ex-interface.tex</code> with LuaLaTeX.</p>
+        <div class="cards-3">
+          <article class="card">
+            <span class="pill-tag">Classic EPC</span>
+            <h3>Order-processing XOR split/join</h3>
+            <figure style="margin:12px 0 0;"><img src="ex-epc.png" alt="Classic EPC order-processing example" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Extended EPC (eEPC)</span>
+            <h3>Org units, IT systems &amp; documents</h3>
+            <figure style="margin:12px 0 0;"><img src="ex-eepc.png" alt="Extended EPC example with org units, IT systems, and documents" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Process Interfaces</span>
+            <h3>AND/OR branches &amp; handoffs</h3>
+            <figure style="margin:12px 0 0;"><img src="ex-interface.png" alt="Multi-branch EPC with AND/OR connectors and process interfaces" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="languages">
       <div class="wrap">
         <h2 class="sec-title">Two-language architecture</h2>
-        <p class="sec-sub">Build readable EPC chains with concise high-level commands, backed by modular TikZ styles for complete visual control.</p>
+        <p class="sec-sub">Build readable EPC and eEPC chains with concise high-level commands, backed by modular TikZ styles for complete visual control.</p>
         <div class="cards-2">
           <article class="card">
             <span class="pill-tag">Layer 1</span>
             <h3>Easy language</h3>
-            <p>Short, declarative commands designed for natural reading in papers, books and slides, with clean layout and sensible defaults.</p>
+            <p>Short, declarative commands (<code>\EpcEvent</code>, <code>\EpcFunction</code>, <code>\EpcXor</code>, <code>\EpcInterface</code>, <code>\ArisOrg</code>, <code>\ArisSystem</code>, <code>\ArisDoc</code>, <code>\ArisInput</code>, <code>\ArisOutput</code>) designed for natural reading in papers and books.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Layer 2</span>
             <h3>TikZ language</h3>
-            <p>Modular TikZ styles, shapes and macros on which the easy language is built — letting you mix raw TikZ freely whenever a diagram needs fine control.</p>
+            <p>Modular TikZ styles, shapes, and macros on which the easy language is built — letting you mix raw TikZ freely whenever a diagram needs fine control.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="alt" id="install">
+    <section id="install">
       <div class="wrap">
-        <h2 class="sec-title">Install & source</h2>
-        <p class="sec-sub">Everything comes from one literate source, <code>aris-magic.dtx</code>. Run <code>latex aris-magic.ins</code> to generate <code>aris-magic.sty</code>, and <code>lualatex aris-magic.dtx</code> to typeset the manual. Requires <code>base-magic</code>. License: LPPL 1.3c.</p>
-        <pre><code>latex aris-magic.ins
-lualatex aris-magic.dtx</code></pre>
+        <h2 class="sec-title">Install &amp; source</h2>
+        <p class="sec-sub">Everything comes from one literate source, <code>modeltex-aris.dtx</code>. Run <code>latex modeltex-aris.ins</code> to generate <code>modeltex-aris.sty</code>, and <code>lualatex modeltex-aris.dtx</code> to typeset the manual. Requires <code>modeltex-base</code>. License: LPPL 1.3c.</p>
+        <pre><code>latex modeltex-aris.ins
+lualatex modeltex-aris.dtx</code></pre>
       </div>
     </section>
 
-    <section id="family">
+    <section class="alt" id="family">
       <div class="wrap">
         <h2 class="sec-title">The ModelTeX family</h2>
-        <p class="sec-sub">All packages share the same visual design language and the common <code>base-magic</code> core.</p>
+        <p class="sec-sub">All packages share the same visual design language and the common <code>modeltex-base</code> core.</p>
         <div class="family-pills">
-          <a class="family-pill hub" href="https://xexeo.github.io/modeltex/">ModelTeX</a>
-          <a class="family-pill" href="https://xexeo.github.io/uml-magic/">uml-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/bpmnx/">bpmnx</a>
-          <a class="family-pill" href="https://xexeo.github.io/base-magic/">base-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/er-magic/">er-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/dfd-magic/">dfd-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/idef-magic/">idef-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/pertcpm-magic/">pertcpm-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/organograma-magic/">organograma-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/archmate-magic/">archmate-magic</a>
+          <a class="family-pill hub" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-uml/">modeltex-uml</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-bpmn/">modeltex-bpmn</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-base/">modeltex-base</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-er/">modeltex-er</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-dfd/">modeltex-dfd</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-idef/">modeltex-idef</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-pertcpm/">modeltex-pertcpm</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-organogram/">modeltex-organogram</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-archimate/">modeltex-archimate</a>
         </div>
       </div>
     </section>
   </main>
 
   <div class="ai-note">
-    <div class="wrap">By Geraldo Xexéo (PESC/COPPE/UFRJ). Declaration of AI use: package scaffold written by Claude Sonnet 5.5 through Claude Code (2026-12-19); bilingual web page redesigned with AI assistance; human review pending.</div>
+    <div class="wrap">By Geraldo Xexéo (PESC/COPPE/UFRJ). Declaration of AI use: package scaffold written by Claude Sonnet 5.5 through Claude Code (2026-12-19); v0.2.0 eEPC extensions, examples, and bilingual documentation updated with AI assistance (2026-12-19); human review pending.</div>
   </div>
 
   <script src="https://xexeo.github.io/assets/footer.js" defer></script>

@@ -1,0 +1,264 @@
+% \iffalse meta-comment
+%
+% modeltex-aris.dtx -- ARIS / EPC and eEPC diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-aris.ins  to generate modeltex-aris.sty (the .ins is by hand).
+% Run  lualatex modeltex-aris.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-aris}
+\begin{document}
+  \DocInput{modeltex-aris.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-aris.sty}
+% \title{The \textsf{modeltex-aris} package\\\large version 0.2.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{19 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-aris} draws Architecture of Integrated Information Systems (ARIS) diagrams
+% with TikZ on top of \textsf{modeltex-base}. Version~0.2.0 provides complete support for
+% Event-driven Process Chains (EPC) and Extended EPCs (eEPC): hexagonal events, rounded
+% functions, logical connectors (\textsc{and} $\wedge$, \textsc{or} $\vee$, \textsc{xor} $\times$),
+% process interfaces, organizational units, IT/application systems, information objects,
+% documents, business goals, value-added chains, and the five-view ARIS House.
+% Shared node positioning, routing (\texttt{straight}, \texttt{curved}, \texttt{hv}, \texttt{vh}),
+% anchor syntax (\texttt{id.west}), and arrow-label keys (\texttt{label pos}, \texttt{label at},
+% \texttt{label align}, \texttt{label rotate}) come from \textsf{modeltex-base}.
+% \end{abstract}
+%
+% \section{Architecture: two languages}
+% Following the ModelTeX design, every diagram element has two complementary layers:
+% \begin{itemize}
+%   \item \textbf{Easy language:} declarative commands inside \texttt{epc}, \texttt{eepc}, or
+%     \texttt{arishouse} environments (\cs{EpcEvent}, \cs{EpcFunction}, \cs{EpcAnd}, \cs{EpcOr},
+%     \cs{EpcXor}, \cs{EpcInterface}, \cs{EpcFlow}, \cs{ArisOrg}, \cs{ArisSystem}, \cs{ArisData},
+%     \cs{ArisDoc}, \cs{ArisGoal}, \cs{ArisChain}, \cs{ArisAssign}, \cs{ArisAssoc},
+%     \cs{ArisInput}, \cs{ArisOutput}).
+%   \item \textbf{TikZ language:} modular TikZ node and edge styles (\texttt{epc event},
+%     \texttt{epc function}, \texttt{epc connector}, \texttt{epc interface}, \texttt{epc flow},
+%     \texttt{aris org unit}, \texttt{aris system}, \texttt{aris data}, \texttt{aris doc},
+%     \texttt{aris goal}, \texttt{aris chain}, \texttt{aris assign}, \texttt{aris input},
+%     \texttt{aris output}, \texttt{aris view}) that may be customized or mixed with raw TikZ.
+% \end{itemize}
+%
+% \section{EPC core}
+% Inside \texttt{epc} (or its alias \texttt{eepc}), place nodes with \texttt{at={(x,y)}} and
+% connect them with \cs{EpcFlow}:
+% \begin{itemize}
+%   \item \DescribeMacro{\EpcEvent}\cs{EpcEvent}\oarg{keys}\marg{id}\marg{text} --- magenta/pink elongated hexagon (\texttt{epc event}).
+%   \item \DescribeMacro{\EpcFunction}\cs{EpcFunction}\oarg{keys}\marg{id}\marg{text} --- green rounded rectangle (\texttt{epc function}).
+%   \item \DescribeMacro{\EpcAnd}\cs{EpcAnd}\oarg{keys}\marg{id} --- circular connector with $\wedge$ (\texttt{epc connector}).
+%   \item \DescribeMacro{\EpcOr}\cs{EpcOr}\oarg{keys}\marg{id} --- circular connector with $\vee$ (\texttt{epc connector}).
+%   \item \DescribeMacro{\EpcXor}\cs{EpcXor}\oarg{keys}\marg{id} --- circular connector with $\times$ (\texttt{epc connector}).
+%   \item \DescribeMacro{\EpcConnector}\cs{EpcConnector}\oarg{keys}\marg{id}\marg{symbol} --- custom circular connector.
+%   \item \DescribeMacro{\EpcInterface}\cs{EpcInterface}\oarg{keys}\marg{id}\marg{text} --- right-pointing pentagon linking to another EPC (\texttt{epc interface}; alias \cs{ArisInterface}).
+%   \item \DescribeMacro{\EpcFlow}\cs{EpcFlow}\oarg{keys}\marg{from}\marg{to}\marg{text} --- directed control-flow arrow (\texttt{epc flow}).
+% \end{itemize}
+%
+% \subsection{Node and link keys}
+% Every element macro accepts \texttt{at=}\meta{coord}, \texttt{color=}\meta{fill color},
+% \texttt{number=}\meta{tag}, and any standard TikZ node key (e.g.\ \texttt{minimum width=},
+% \texttt{text width=}).
+% Every link macro (\cs{EpcFlow}, \cs{ArisAssoc}, \cs{ArisInput}, \cs{ArisOutput}) accepts
+% \texttt{route=straight\textbar{}curved\textbar{}hv\textbar{}vh}, \texttt{bend=}\meta{deg},
+% \texttt{label pos=n\textbar{}s\textbar{}e\textbar{}w\textbar{}ne\textbar{}nw\textbar{}se\textbar{}sw},
+% \texttt{label at=}\meta{0..1}, \texttt{label align=center\textbar{}left\textbar{}right\textbar{}up\textbar{}down},
+% \texttt{label rotate=}\meta{deg}, \texttt{style=}\marg{tikz keys}, and any TikZ path option.
+% Node endpoints accept optional anchors such as \texttt{x1.south west} or \texttt{f1.e}.
+%
+% \section{Extended EPC (eEPC) and FAD}
+% Extended EPC diagrams attach contextual resources around functions (a function together with
+% its immediate context is a \emph{Function Allocation Diagram}, FAD):
+% \begin{itemize}
+%   \item \DescribeMacro{\ArisOrg}\cs{ArisOrg}\oarg{keys}\marg{id}\marg{text} --- organizational unit: yellow oval with a vertical left bar (\texttt{aris org unit}).
+%   \item \DescribeMacro{\ArisSystem}\cs{ArisSystem}\oarg{keys}\marg{id}\marg{text} --- IT / application system: blue double-bordered rectangle (\texttt{aris system}).
+%   \item \DescribeMacro{\ArisData}\cs{ArisData}\oarg{keys}\marg{id}\marg{text} --- information object / cluster: beige rectangle with a vertical left bar (\texttt{aris data}).
+%   \item \DescribeMacro{\ArisDoc}\cs{ArisDoc}\oarg{keys}\marg{id}\marg{text} --- document object: light ivory/white document shape with wavy bottom (\texttt{aris doc}; alias \cs{ArisDocument}).
+%   \item \DescribeMacro{\ArisGoal}\cs{ArisGoal}\oarg{keys}\marg{id}\marg{text} --- business goal or KPI (\texttt{aris goal}).
+%   \item \DescribeMacro{\ArisAssign}\cs{ArisAssign}\oarg{keys}\marg{from}\marg{to} --- plain undirected assignment line (\texttt{aris assign}).
+%   \item \DescribeMacro{\ArisAssoc}\cs{ArisAssoc}\oarg{keys}\marg{from}\marg{to}\marg{text} --- labeled undirected association line (\texttt{aris assign}).
+%   \item \DescribeMacro{\ArisInput}\cs{ArisInput}\oarg{keys}\marg{from}\marg{to}\marg{text} --- dashed input link from a data object or document to a function (\texttt{aris input}).
+%   \item \DescribeMacro{\ArisOutput}\cs{ArisOutput}\oarg{keys}\marg{from}\marg{to}\marg{text} --- dashed output link from a function to a data object or document (\texttt{aris output}).
+% \end{itemize}
+%
+% \section{Value-added chains, ARIS House, and organization charts}
+% \begin{description}
+%   \item[Value-added chain] \DescribeMacro{\ArisChain}\cs{ArisChain}\oarg{keys}\marg{id}\marg{text}
+%     draws a chevron (\texttt{aris chain}); rows of chevrons represent value-added chains and process landscapes.
+%   \item[ARIS House] The \texttt{arishouse} environment draws the five architectural views:
+%     \cs{ArisHouseOrg} (Organization), \cs{ArisHouseData} (Data), \cs{ArisHouseControl} (Control),
+%     \cs{ArisHouseFunction} (Function), and \cs{ArisHouseOutput} (Output). Redefine any of
+%     these macros to localize labels.
+%   \item[Organization chart style] Use \texttt{aris org unit} as \texttt{box style} in
+%     \textsf{modeltex-organogram}: \verb|\begin{organogram}[box style=aris org unit]|.
+% \end{description}
+%
+% \section{Rendered example}
+% The diagram below illustrates an eEPC order-verification fragment combining an event, a
+% function, an organizational unit, an IT system, a document, an information object, an
+% \textsc{xor} split, and a process interface handoff:
+% \begin{verbatim}
+% \begin{eepc}
+%   \EpcEvent[at={(0,0)}]{e1}{Order received}
+%   \EpcFunction[at={(0,-1.8)}]{f1}{Verify order}
+%   \ArisOrg[at={(-4.4,-1.8)}]{o1}{Sales Dept.}
+%   \ArisSystem[at={(4.5,-0.9)}]{s1}{ERP Order System}
+%   \ArisDoc[at={(4.5,-2.7)}]{d1}{Order Form}
+%   \EpcXor[at={(0,-3.4)}]{x1}
+%   \EpcEvent[at={(-2.6,-4.9)}]{e2}{Order rejected}
+%   \EpcInterface[at={(2.6,-4.9)}]{p1}{Fulfillment\\EPC}
+%   \EpcFlow{e1}{f1}{} \EpcFlow{f1}{x1}{}
+%   \EpcFlow[route=straight,label pos=nw]{x1.sw}{e2.n}{invalid}
+%   \EpcFlow[route=straight,label pos=ne]{x1.se}{p1.n}{valid}
+%   \ArisAssign{o1.e}{f1.w}
+%   \ArisAssoc[label pos=n,label at=0.45]{s1.w}{f1.e}{uses}
+%   \ArisInput[label pos=s,label at=0.45]{d1.w}{f1.e}{reads}
+% \end{eepc}
+% \end{verbatim}
+% \begin{center}
+% \begin{eepc}
+%   \EpcEvent[at={(0,0)}]{e1}{Order received}
+%   \EpcFunction[at={(0,-1.8)}]{f1}{Verify order}
+%   \ArisOrg[at={(-4.4,-1.8)}]{o1}{Sales Dept.}
+%   \ArisSystem[at={(4.5,-0.9)}]{s1}{ERP Order System}
+%   \ArisDoc[at={(4.5,-2.7)}]{d1}{Order Form}
+%   \EpcXor[at={(0,-3.4)}]{x1}
+%   \EpcEvent[at={(-2.6,-4.9)}]{e2}{Order rejected}
+%   \EpcInterface[at={(2.6,-4.9)}]{p1}{Fulfillment\\EPC}
+%   \EpcFlow{e1}{f1}{} \EpcFlow{f1}{x1}{}
+%   \EpcFlow[route=straight,label pos=nw]{x1.sw}{e2.n}{invalid}
+%   \EpcFlow[route=straight,label pos=ne]{x1.se}{p1.n}{valid}
+%   \ArisAssign{o1.e}{f1.w}
+%   \ArisAssoc[label pos=n,label at=0.45]{s1.w}{f1.e}{uses}
+%   \ArisInput[label pos=s,label at=0.45]{d1.w}{f1.e}{reads}
+% \end{eepc}
+% \end{center}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.2.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\RequirePackage{modeltex-base}
+\usetikzlibrary{shapes.geometric,shapes.symbols}
+\modeltexDefaultRoute{straight}
+\def\epc@sym{}
+%    \end{macrocode}
+% Core EPC and Process Interface node and flow styles. Using \texttt{signal} from
+% \texttt{shapes.symbols} allows \texttt{color=} (\texttt{fill=}) and border strokes to
+% render without bounding-box clipping.
+%    \begin{macrocode}
+\tikzset{
+  epc event/.style={draw,signal,signal to=west and east,signal pointer angle=110,fill=magenta!15,
+    minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,inner sep=3pt,font=\small},
+  epc function/.style={draw,rounded corners=7pt,fill=green!15,minimum width=3.2cm,minimum height=1.25cm,
+    text width=2.6cm,align=center,inner sep=4pt,font=\small},
+  epc connector/.style={draw,circle,fill=white,minimum size=.75cm,inner sep=0pt,font=\small\bfseries},
+  epc interface/.style={draw,signal,signal from=nowhere,signal to=east,signal pointer angle=110,
+    fill=teal!12,minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,inner sep=3pt,font=\small},
+  aris interface/.style={epc interface},
+  epc flow/.style={-{Stealth[length=2.2mm]}}}
+\newenvironment{epc}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
+\newenvironment{eepc}[1][]{\begin{epc}[#1]}{\end{epc}}
+\def\epc@mk#1#2#3#4{\modeltexMake{#1}{#2}{#3}{#4}}
+\newcommand\EpcEvent[3][]{\epc@mk{epc event}{#1}{#2}{#3}}
+\newcommand\EpcFunction[3][]{\epc@mk{epc function}{#1}{#2}{#3}}
+\newcommand\EpcConnector[3][]{\epc@mk{epc connector}{#1}{#2}{#3}}
+\newcommand\EpcAnd[2][]{\epc@mk{epc connector}{#1}{#2}{$\wedge$}}
+\newcommand\EpcOr[2][]{\epc@mk{epc connector}{#1}{#2}{$\vee$}}
+\newcommand\EpcXor[2][]{\epc@mk{epc connector}{#1}{#2}{$\times$}}
+\newcommand\EpcInterface[3][]{\epc@mk{epc interface}{#1}{#2}{#3}}
+\newcommand\ArisInterface[3][]{\epc@mk{aris interface}{#1}{#2}{#3}}
+%    \end{macrocode}
+% Link helper forwarding \textsf{modeltex-base} routing and label keys while preserving
+% each ARIS link's base style and supporting bare TikZ flags in \oarg{keys}.
+%    \begin{macrocode}
+\def\aris@lrt{}\def\aris@lstyle{}
+\def\aris@novalue{\pgfkeysnovalue}
+\pgfqkeys{/aris/link}{
+  route/.code={\edef\aris@lrt{\aris@lrt route=#1,}},
+  bend/.code={\edef\aris@lrt{\aris@lrt bend=#1,}},
+  style/.code={\edef\aris@lstyle{\aris@lstyle,\unexpanded{#1}}},
+  .unknown/.code={%
+    \def\aris@val{#1}%
+    \ifx\aris@val\aris@novalue
+      \edef\aris@lstyle{\aris@lstyle,\pgfkeyscurrentname}%
+    \else
+      \edef\aris@lstyle{\aris@lstyle,\pgfkeyscurrentname=\unexpanded{#1}}%
+    \fi}}
+\modeltexLabelInstall{/aris/link}
+\def\aris@link#1#2#3#4#5{%
+  \begingroup
+  \modeltexLabelReset
+  \def\aris@lrt{}\def\aris@lstyle{#1}%
+  \pgfqkeys{/aris/link}{#2}%
+  \edef\aris@opts{\aris@lrt style={\unexpanded\expandafter{\aris@lstyle}}}%
+  \expandafter\modeltexLink\expandafter[\aris@opts]{#3}{#4}{#5}%
+  \endgroup}
+\newcommand\EpcFlow[4][]{\aris@link{epc flow}{#1}{#2}{#3}{#4}}
+%    \end{macrocode}
+% Extended EPC (eEPC) objects, documents, value-added chain chevrons, ARIS House, and links.
+%    \begin{macrocode}
+\tikzset{
+  aris org unit/.style={draw,ellipse,fill=yellow!35,minimum width=3.3cm,minimum height=1.55cm,text width=2.0cm,
+    align=center,inner sep=2pt,font=\small,
+    path picture={\draw ([xshift=.46cm]path picture bounding box.south west) -- ([xshift=.46cm]path picture bounding box.north west);}},
+  aris system/.style={draw,fill=blue!12,minimum width=3.2cm,minimum height=1.25cm,text width=2.4cm,
+    align=center,inner sep=4pt,font=\small,
+    path picture={\draw ([xshift=2.6pt,yshift=-2.6pt]path picture bounding box.north west) rectangle ([xshift=-2.6pt,yshift=2.6pt]path picture bounding box.south east);}},
+  aris data/.style={draw,fill=orange!8!yellow!10,minimum width=3.1cm,minimum height=1.15cm,text width=2.1cm,align=center,
+    inner sep=3pt,font=\small,
+    path picture={\draw ([xshift=.38cm]path picture bounding box.south west) -- ([xshift=.38cm]path picture bounding box.north west);}},
+  aris doc/.style={draw,tape,tape bend top=none,tape bend bottom=in and out,tape bend height=4pt,
+    fill=yellow!8!white,minimum width=3.0cm,minimum height=1.25cm,text width=2.3cm,align=center,inner sep=4pt,font=\small},
+  aris goal/.style={draw,rounded corners=3pt,fill=orange!20,minimum width=3.0cm,minimum height=1.1cm,text width=2.4cm,
+    align=center,inner sep=3pt,font=\small},
+  aris chain/.style={draw,signal,signal from=west,signal to=east,signal pointer angle=110,fill=yellow!55,
+    minimum width=3.4cm,minimum height=1.35cm,text width=2.2cm,align=center,inner sep=3pt,font=\small\bfseries},
+  aris assign/.style={thin,-},
+  aris input/.style={thin,densely dashed,-{Stealth[length=2mm]}},
+  aris output/.style={thin,densely dashed,-{Stealth[length=2mm]}},
+  aris view/.style={draw,minimum width=3.4cm,minimum height=1.5cm,align=center,font=\small\bfseries,fill=#1}}
+\newcommand\ArisOrg[3][]{\epc@mk{aris org unit}{#1}{#2}{#3}}
+\newcommand\ArisData[3][]{\epc@mk{aris data}{#1}{#2}{#3}}
+\newcommand\ArisDoc[3][]{\epc@mk{aris doc}{#1}{#2}{#3}}
+\newcommand\ArisDocument[3][]{\epc@mk{aris doc}{#1}{#2}{#3}}
+\newcommand\ArisSystem[3][]{\epc@mk{aris system}{#1}{#2}{#3}}
+\newcommand\ArisGoal[3][]{\epc@mk{aris goal}{#1}{#2}{#3}}
+\newcommand\ArisChain[3][]{\epc@mk{aris chain}{#1}{#2}{#3}}
+\newcommand\ArisAssign[3][]{\aris@link{aris assign}{#1}{#2}{#3}{}}
+\newcommand\ArisAssoc[4][]{\aris@link{aris assign}{#1}{#2}{#3}{#4}}
+\newcommand\ArisInput[4][]{\aris@link{aris input}{#1}{#2}{#3}{#4}}
+\newcommand\ArisOutput[4][]{\aris@link{aris output}{#1}{#2}{#3}{#4}}
+\newcommand\ArisHouseOrg{Organization}\newcommand\ArisHouseData{Data}
+\newcommand\ArisHouseControl{Control}\newcommand\ArisHouseFunction{Function}
+\newcommand\ArisHouseOutput{Output}
+\newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
+  \node[aris view=yellow!35,minimum width=11.4cm] (hOrg) at (0,3.2) {\ArisHouseOrg};
+  \node[aris view=cyan!15] (hData) at (-3.8,1.4) {\ArisHouseData};
+  \node[aris view=green!15] (hControl) at (0,1.4) {\ArisHouseControl};
+  \node[aris view=red!12] (hFunction) at (3.8,1.4) {\ArisHouseFunction};
+  \node[aris view=orange!20,minimum width=11.4cm] (hOutput) at (0,-.4) {\ArisHouseOutput};
+  \begingroup}{\endgroup\endtikzpicture\endgroup}
+%    \end{macrocode}
+% \iffalse
+%</package>
+% \fi
+% \Finale
+\endinput

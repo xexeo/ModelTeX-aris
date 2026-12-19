@@ -1,0 +1,107 @@
+%%
+%% This is file `modeltex-aris.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-aris.dtx  (with options: `package')
+%% 
+%% modeltex-aris -- ARIS / EPC diagrams with TikZ
+%% Copyright (C) 2026 Geraldo Xexéo
+%% Distributed under the LaTeX Project Public License, version 1.3c or later.
+%% GENERATED FILE: do not edit; change modeltex-aris.dtx instead.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.2.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\RequirePackage{modeltex-base}
+\usetikzlibrary{shapes.geometric,shapes.symbols}
+\modeltexDefaultRoute{straight}
+\def\epc@sym{}
+\tikzset{
+  epc event/.style={draw,signal,signal to=west and east,signal pointer angle=110,fill=magenta!15,
+    minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,inner sep=3pt,font=\small},
+  epc function/.style={draw,rounded corners=7pt,fill=green!15,minimum width=3.2cm,minimum height=1.25cm,
+    text width=2.6cm,align=center,inner sep=4pt,font=\small},
+  epc connector/.style={draw,circle,fill=white,minimum size=.75cm,inner sep=0pt,font=\small\bfseries},
+  epc interface/.style={draw,signal,signal from=nowhere,signal to=east,signal pointer angle=110,
+    fill=teal!12,minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,inner sep=3pt,font=\small},
+  aris interface/.style={epc interface},
+  epc flow/.style={-{Stealth[length=2.2mm]}}}
+\newenvironment{epc}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
+\newenvironment{eepc}[1][]{\begin{epc}[#1]}{\end{epc}}
+\def\epc@mk#1#2#3#4{\modeltexMake{#1}{#2}{#3}{#4}}
+\newcommand\EpcEvent[3][]{\epc@mk{epc event}{#1}{#2}{#3}}
+\newcommand\EpcFunction[3][]{\epc@mk{epc function}{#1}{#2}{#3}}
+\newcommand\EpcConnector[3][]{\epc@mk{epc connector}{#1}{#2}{#3}}
+\newcommand\EpcAnd[2][]{\epc@mk{epc connector}{#1}{#2}{$\wedge$}}
+\newcommand\EpcOr[2][]{\epc@mk{epc connector}{#1}{#2}{$\vee$}}
+\newcommand\EpcXor[2][]{\epc@mk{epc connector}{#1}{#2}{$\times$}}
+\newcommand\EpcInterface[3][]{\epc@mk{epc interface}{#1}{#2}{#3}}
+\newcommand\ArisInterface[3][]{\epc@mk{aris interface}{#1}{#2}{#3}}
+\def\aris@lrt{}\def\aris@lstyle{}
+\def\aris@novalue{\pgfkeysnovalue}
+\pgfqkeys{/aris/link}{
+  route/.code={\edef\aris@lrt{\aris@lrt route=#1,}},
+  bend/.code={\edef\aris@lrt{\aris@lrt bend=#1,}},
+  style/.code={\edef\aris@lstyle{\aris@lstyle,\unexpanded{#1}}},
+  .unknown/.code={%
+    \def\aris@val{#1}%
+    \ifx\aris@val\aris@novalue
+      \edef\aris@lstyle{\aris@lstyle,\pgfkeyscurrentname}%
+    \else
+      \edef\aris@lstyle{\aris@lstyle,\pgfkeyscurrentname=\unexpanded{#1}}%
+    \fi}}
+\modeltexLabelInstall{/aris/link}
+\def\aris@link#1#2#3#4#5{%
+  \begingroup
+  \modeltexLabelReset
+  \def\aris@lrt{}\def\aris@lstyle{#1}%
+  \pgfqkeys{/aris/link}{#2}%
+  \edef\aris@opts{\aris@lrt style={\unexpanded\expandafter{\aris@lstyle}}}%
+  \expandafter\modeltexLink\expandafter[\aris@opts]{#3}{#4}{#5}%
+  \endgroup}
+\newcommand\EpcFlow[4][]{\aris@link{epc flow}{#1}{#2}{#3}{#4}}
+\tikzset{
+  aris org unit/.style={draw,ellipse,fill=yellow!35,minimum width=3.3cm,minimum height=1.55cm,text width=2.0cm,
+    align=center,inner sep=2pt,font=\small,
+    path picture={\draw ([xshift=.46cm]path picture bounding box.south west) -- ([xshift=.46cm]path picture bounding box.north west);}},
+  aris system/.style={draw,fill=blue!12,minimum width=3.2cm,minimum height=1.25cm,text width=2.4cm,
+    align=center,inner sep=4pt,font=\small,
+    path picture={\draw ([xshift=2.6pt,yshift=-2.6pt]path picture bounding box.north west) rectangle ([xshift=-2.6pt,yshift=2.6pt]path picture bounding box.south east);}},
+  aris data/.style={draw,fill=orange!8!yellow!10,minimum width=3.1cm,minimum height=1.15cm,text width=2.1cm,align=center,
+    inner sep=3pt,font=\small,
+    path picture={\draw ([xshift=.38cm]path picture bounding box.south west) -- ([xshift=.38cm]path picture bounding box.north west);}},
+  aris doc/.style={draw,tape,tape bend top=none,tape bend bottom=in and out,tape bend height=4pt,
+    fill=yellow!8!white,minimum width=3.0cm,minimum height=1.25cm,text width=2.3cm,align=center,inner sep=4pt,font=\small},
+  aris goal/.style={draw,rounded corners=3pt,fill=orange!20,minimum width=3.0cm,minimum height=1.1cm,text width=2.4cm,
+    align=center,inner sep=3pt,font=\small},
+  aris chain/.style={draw,signal,signal from=west,signal to=east,signal pointer angle=110,fill=yellow!55,
+    minimum width=3.4cm,minimum height=1.35cm,text width=2.2cm,align=center,inner sep=3pt,font=\small\bfseries},
+  aris assign/.style={thin,-},
+  aris input/.style={thin,densely dashed,-{Stealth[length=2mm]}},
+  aris output/.style={thin,densely dashed,-{Stealth[length=2mm]}},
+  aris view/.style={draw,minimum width=3.4cm,minimum height=1.5cm,align=center,font=\small\bfseries,fill=#1}}
+\newcommand\ArisOrg[3][]{\epc@mk{aris org unit}{#1}{#2}{#3}}
+\newcommand\ArisData[3][]{\epc@mk{aris data}{#1}{#2}{#3}}
+\newcommand\ArisDoc[3][]{\epc@mk{aris doc}{#1}{#2}{#3}}
+\newcommand\ArisDocument[3][]{\epc@mk{aris doc}{#1}{#2}{#3}}
+\newcommand\ArisSystem[3][]{\epc@mk{aris system}{#1}{#2}{#3}}
+\newcommand\ArisGoal[3][]{\epc@mk{aris goal}{#1}{#2}{#3}}
+\newcommand\ArisChain[3][]{\epc@mk{aris chain}{#1}{#2}{#3}}
+\newcommand\ArisAssign[3][]{\aris@link{aris assign}{#1}{#2}{#3}{}}
+\newcommand\ArisAssoc[4][]{\aris@link{aris assign}{#1}{#2}{#3}{#4}}
+\newcommand\ArisInput[4][]{\aris@link{aris input}{#1}{#2}{#3}{#4}}
+\newcommand\ArisOutput[4][]{\aris@link{aris output}{#1}{#2}{#3}{#4}}
+\newcommand\ArisHouseOrg{Organization}\newcommand\ArisHouseData{Data}
+\newcommand\ArisHouseControl{Control}\newcommand\ArisHouseFunction{Function}
+\newcommand\ArisHouseOutput{Output}
+\newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
+  \node[aris view=yellow!35,minimum width=11.4cm] (hOrg) at (0,3.2) {\ArisHouseOrg};
+  \node[aris view=cyan!15] (hData) at (-3.8,1.4) {\ArisHouseData};
+  \node[aris view=green!15] (hControl) at (0,1.4) {\ArisHouseControl};
+  \node[aris view=red!12] (hFunction) at (3.8,1.4) {\ArisHouseFunction};
+  \node[aris view=orange!20,minimum width=11.4cm] (hOutput) at (0,-.4) {\ArisHouseOutput};
+  \begingroup}{\endgroup\endtikzpicture\endgroup}
+\endinput
+%%
+%% End of file `modeltex-aris.sty'.
