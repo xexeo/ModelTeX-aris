@@ -54,6 +54,12 @@ Everything comes from `modeltex-aris.dtx` (literate program). `modeltex-aris.ins
          data={d1/Customer}, doc={dc1/Invoice}]{f}{Process order}
 ```
 
+## Themes
+
+![Three themes](docs/ex-themes.png)
+
+`\begin{epc}[aris theme=express] ... \end{epc}` (or `original`, `architect`).
+
 ## Roadmap to 1.0
 
 Version plan for this package (each step is a tagged release; the version number grows by 0.0.1 for fixes between steps):

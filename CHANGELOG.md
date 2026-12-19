@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 - 2026-12-19
+
+- Notation themes: `aris theme=original|express|architect` (per picture or with `\tikzset`), with vector icons, gradients and shadows reproducing the ARIS Express and ARIS Business Architect symbols.
+- Example `ex-themes`; the book's 20 EPC/eEPC figures are now drawn with the package.
+
 ## 0.3.0 - 2026-12-19
 
 - Value-added chain diagrams: `\ArisChainRow` (row of chevrons) and `\ArisSupport` (support bar).
