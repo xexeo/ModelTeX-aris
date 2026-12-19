@@ -28,14 +28,14 @@
 % \fi
 %
 % \GetFileInfo{modeltex-aris.sty}
-% \title{The \textsf{modeltex-aris} package\\\large version 0.5.0}
+% \title{The \textsf{modeltex-aris} package\\\large version 0.6.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
 % \date{19 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-aris} draws Architecture of Integrated Information Systems (ARIS) diagrams
-% with TikZ on top of \textsf{modeltex-base}. Version~0.5.0 provides complete support for
+% with TikZ on top of \textsf{modeltex-base}. Version~0.6.0 provides complete support for
 % Event-driven Process Chains (EPC) and Extended EPCs (eEPC): hexagonal events, rounded
 % functions, logical connectors (\textsc{and} $\wedge$, \textsc{or} $\vee$, \textsc{xor} $\times$),
 % process interfaces, organizational units, IT/application systems, information objects,
@@ -190,6 +190,17 @@
 % \cs{ArisHouseOrg}, \cs{ArisHouseData}, \cs{ArisHouseControl}, \cs{ArisHouseFunction} and \cs{ArisHouseOutput}; renew them to list the model types of each view.
 % \begin{center}\includegraphics[width=.75\textwidth]{docs/ex-house.png}\end{center}
 %
+% \section{Objectives, products and services}
+% \cs{ArisSubFunctions} with \texttt{node=aris sub goal} draws the objective diagram, with \texttt{node=aris sub product} the product/service tree.
+% \cs{ArisPAD} is the product allocation diagram and \cs{ArisExchange} the exchange of a product between two units.
+% \begin{verbatim}
+% \ArisProduct[at={(0,0)}]{p}{Insurance}
+% \ArisSubFunctions[dir=right,node=aris sub product]{p}{q}{Life, Health, Car}
+% \ArisPAD[org={o/Claims Dept.}, goal={g/Grow share}]{pp}{Car insurance}
+% \ArisExchange{a}{b}{Policy}
+% \end{verbatim}
+% \begin{center}\includegraphics[width=.8\textwidth]{docs/ex-product.png}\end{center}
+%
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
@@ -197,7 +208,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-aris}[2026/12/19 v0.5.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.6.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.geometric,shapes.symbols}
 \modeltexDefaultRoute{straight}
@@ -441,11 +452,12 @@
     \edef\aris@do{\noexpand#1[at={($(\aris@fid)+(\aris@X cm,\aris@Y cm)$)}]{\aris@iid}{\unexpanded\expandafter{\aris@itxt}}%
       \noexpand\ArisAssign{\aris@fid}{\aris@iid}}%
     \aris@do}\fi}
+\def\aris@fadc{\EpcFunction}
 \newcommand\ArisFAD[3][]{\begingroup
   \def\aris@fat{(0,0)}\def\aris@forg{}\def\aris@fgoal{}\def\aris@fsys{}\def\aris@fdata{}\def\aris@fdoc{}%
   \def\aris@fdx{5}\def\aris@fdy{1.9}\def\aris@fdr{3.6}\pgfqkeys{/aris/fad}{#1}%
   \def\aris@fid{#2}%
-  \edef\aris@do{\noexpand\EpcFunction[at={\aris@fat}]{#2}{\unexpanded{#3}}}\aris@do
+  \edef\aris@do{\unexpanded\expandafter{\aris@fadc}[at={\aris@fat}]{#2}{\unexpanded{#3}}}\aris@do
   \aris@cntlist{\aris@forg}\edef\aris@nl{\the\aris@cnt}
   \aris@cntlist{\aris@fgoal}\edef\aris@nu{\the\aris@cnt}
   \aris@cntlist{\aris@fsys}\edef\aris@nd{\the\aris@cnt}
@@ -460,6 +472,22 @@
   \endgroup}
 %    \end{modeltexmanualcode}
 %    \begin{modeltexmanualcode}
+% \subsection{Objectives, products and services}
+% The objective diagram is a tree of goals, the product/service tree a tree of products; both reuse \cs{ArisSubFunctions}
+% with \texttt{node=aris sub goal} or \texttt{node=aris sub product}. \cs{ArisPAD} is the product allocation diagram (a \cs{ArisFAD} whose centre is a product),
+% and \cs{ArisExchange}\oarg{opts}\marg{from}\marg{to}\marg{product} draws the exchange of a product or service between two units.
+%    \begin{macrocode}
+\tikzset{
+  aris product/.style={draw,fill=green!30,minimum width=3.0cm,minimum height=1.1cm,text width=2.4cm,align=center,inner sep=3pt,font=\small},
+  aris sub goal/.style={aris goal,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
+  aris sub product/.style={aris product,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
+  aris exchange/.style={thin,-{Stealth[length=2mm]}}}
+\newcommand\ArisProduct[3][]{\epc@mk{aris product}{#1}{#2}{#3}}
+\newcommand\ArisPAD[3][]{\begingroup\def\aris@fadc{\ArisProduct}\ArisFAD[#1]{#2}{#3}\endgroup}
+\newcommand\ArisExchange[4][]{%
+  \edef\aris@do{\noexpand\draw[aris exchange] (#2) to[#1] node[midway,aris sub product,fill=green!30]{\unexpanded{#4}} (#3);}%
+  \aris@do}
+%    \end{macrocode}
 \tikzset{aris house arrow/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,gray!70!black}}
 \newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
   \node[aris view=yellow!35,minimum width=13.4cm] (hOrg) at (0,3.9) {\ArisHouseOrg};

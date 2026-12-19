@@ -69,6 +69,7 @@ Version plan for this package (each step is a tagged release; the version number
 - **0.3** (done): function allocation (FAD), value-added chain and function tree diagrams
 - **0.4** (done): notation themes (original, ARIS Express, Business Architect)
 - **0.5** (done): the oval ARIS organisational chart and the ARIS House
+- **0.6** (done): objective diagrams, product/service trees, product allocation and exchange
 - **0.6**: complete manual and examples
 - **0.9**: API freeze
 - **1.0**: stable release

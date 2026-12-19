@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-aris.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-aris}[2026/12/19 v0.5.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.6.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.geometric,shapes.symbols}
 \modeltexDefaultRoute{straight}
@@ -217,11 +217,12 @@
     \edef\aris@do{\noexpand#1[at={($(\aris@fid)+(\aris@X cm,\aris@Y cm)$)}]{\aris@iid}{\unexpanded\expandafter{\aris@itxt}}%
       \noexpand\ArisAssign{\aris@fid}{\aris@iid}}%
     \aris@do}\fi}
+\def\aris@fadc{\EpcFunction}
 \newcommand\ArisFAD[3][]{\begingroup
   \def\aris@fat{(0,0)}\def\aris@forg{}\def\aris@fgoal{}\def\aris@fsys{}\def\aris@fdata{}\def\aris@fdoc{}%
   \def\aris@fdx{5}\def\aris@fdy{1.9}\def\aris@fdr{3.6}\pgfqkeys{/aris/fad}{#1}%
   \def\aris@fid{#2}%
-  \edef\aris@do{\noexpand\EpcFunction[at={\aris@fat}]{#2}{\unexpanded{#3}}}\aris@do
+  \edef\aris@do{\unexpanded\expandafter{\aris@fadc}[at={\aris@fat}]{#2}{\unexpanded{#3}}}\aris@do
   \aris@cntlist{\aris@forg}\edef\aris@nl{\the\aris@cnt}
   \aris@cntlist{\aris@fgoal}\edef\aris@nu{\the\aris@cnt}
   \aris@cntlist{\aris@fsys}\edef\aris@nd{\the\aris@cnt}
@@ -234,6 +235,16 @@
   \expandafter\aris@fadput\expandafter\ArisData\expandafter{\aris@fdata}{r}{0}{\aris@nr}
   \expandafter\aris@fadput\expandafter\ArisDoc\expandafter{\aris@fdoc}{r}{\aris@nrd}{\aris@nr}
   \endgroup}
+\tikzset{
+  aris product/.style={draw,fill=green!30,minimum width=3.0cm,minimum height=1.1cm,text width=2.4cm,align=center,inner sep=3pt,font=\small},
+  aris sub goal/.style={aris goal,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
+  aris sub product/.style={aris product,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
+  aris exchange/.style={thin,-{Stealth[length=2mm]}}}
+\newcommand\ArisProduct[3][]{\epc@mk{aris product}{#1}{#2}{#3}}
+\newcommand\ArisPAD[3][]{\begingroup\def\aris@fadc{\ArisProduct}\ArisFAD[#1]{#2}{#3}\endgroup}
+\newcommand\ArisExchange[4][]{%
+  \edef\aris@do{\noexpand\draw[aris exchange] (#2) to[#1] node[midway,aris sub product,fill=green!30]{\unexpanded{#4}} (#3);}%
+  \aris@do}
 \tikzset{aris house arrow/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,gray!70!black}}
 \newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
   \node[aris view=yellow!35,minimum width=13.4cm] (hOrg) at (0,3.9) {\ArisHouseOrg};

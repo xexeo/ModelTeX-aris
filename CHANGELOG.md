@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 - 2026-12-19
+
+- Objective diagrams (`node=aris sub goal`), product/service trees (`node=aris sub product`), `\ArisProduct`, `\ArisPAD` (product allocation diagram) and `\ArisExchange` (exchange of products between units).
+- Examples `ex-goals` and `ex-product`; manual section.
+
 ## 0.5.0 - 2026-12-19
 
 - ARIS organizational chart: `\ArisSubFunctions` gains `dir=row` (bus) and `dir=col` (spine) layouts and `node=aris sub org`.
