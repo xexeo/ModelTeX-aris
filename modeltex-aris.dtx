@@ -28,14 +28,14 @@
 % \fi
 %
 % \GetFileInfo{modeltex-aris.sty}
-% \title{The \textsf{modeltex-aris} package\\\large version 0.3.0}
+% \title{The \textsf{modeltex-aris} package\\\large version 0.4.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
 % \date{19 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-aris} draws Architecture of Integrated Information Systems (ARIS) diagrams
-% with TikZ on top of \textsf{modeltex-base}. Version~0.3.0 provides complete support for
+% with TikZ on top of \textsf{modeltex-base}. Version~0.4.0 provides complete support for
 % Event-driven Process Chains (EPC) and Extended EPCs (eEPC): hexagonal events, rounded
 % functions, logical connectors (\textsc{and} $\wedge$, \textsc{or} $\vee$, \textsc{xor} $\times$),
 % process interfaces, organizational units, IT/application systems, information objects,
@@ -181,7 +181,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-aris}[2026/12/19 v0.3.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
+\ProvidesPackage{modeltex-aris}[2026/12/19 v0.4.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.geometric,shapes.symbols}
 \modeltexDefaultRoute{straight}
@@ -192,15 +192,74 @@
 % render without bounding-box clipping.
 %    \begin{modeltexmanualcode}
 \tikzset{
-  epc event/.style={draw,signal,signal to=west and east,signal pointer angle=110,fill=magenta!15,
+  aris o event/.style={draw,signal,signal to=west and east,signal pointer angle=110,fill=magenta!15,
     minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,inner sep=3pt,font=\small},
-  epc function/.style={draw,rounded corners=7pt,fill=green!15,minimum width=3.2cm,minimum height=1.25cm,
+  aris o function/.style={draw,rounded corners=7pt,fill=green!15,minimum width=3.2cm,minimum height=1.25cm,
     text width=2.6cm,align=center,inner sep=4pt,font=\small},
-  epc connector/.style={draw,circle,fill=white,minimum size=.75cm,inner sep=0pt,font=\small\bfseries},
-  epc interface/.style={draw,signal,signal from=nowhere,signal to=east,signal pointer angle=110,
+  aris o connector/.style={draw,circle,fill=white,minimum size=.75cm,inner sep=0pt,font=\small\bfseries},
+  aris o interface/.style={draw,signal,signal from=nowhere,signal to=east,signal pointer angle=110,
     fill=teal!12,minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,inner sep=3pt,font=\small},
+  epc event/.style={aris o event},epc function/.style={aris o function},
+  epc connector/.style={aris o connector},epc interface/.style={aris o interface},
   aris interface/.style={epc interface},
   epc flow/.style={-{Stealth[length=2.2mm]}}}
+% \subsection{Notation themes}
+% The book shows the same EPC symbols as drawn by three tools. The package offers them as \emph{themes}, chosen for a picture with
+% \texttt{[aris theme=}\meta{name}\texttt{]} or for the whole document with \cs{tikzset}\texttt{\{aris theme=}\meta{name}\texttt{\}}:
+% \texttt{original} (Scheer's symbols, the default), \texttt{express} (ARIS Express: glossy orange events, green functions, small white icons)
+% and \texttt{architect} (ARIS Business Architect: white boxes with a coloured band and an icon on the left).
+% All icons are vector drawings.
+%    \begin{macrocode}
+\usetikzlibrary{shadows,shadings}
+\def\aris@iconarrow{%
+  \fill[white] (0,0) circle (.045);
+  \draw[white,line width=.9pt] (.1,0)--(.36,0);
+  \fill[white] (.34,.085)--(.5,0)--(.34,-.085)--cycle;}
+\def\aris@iconevent{\begin{scope}[shift={($(path picture bounding box.north west)+(.5,-.2)$)}]\aris@iconarrow\end{scope}}
+\def\aris@iconfun{\begin{scope}[shift={($(path picture bounding box.north west)+(.2,-.2)$)}]\aris@iconarrow
+  \draw[white,line width=.8pt] (.6,0) arc (180:-110:.07);\end{scope}}
+\def\aris@bandfun{%
+  \fill[green!45!black] (path picture bounding box.north west) rectangle ($(path picture bounding box.south west)+(.8,0)$);
+  \begin{scope}[shift={($(path picture bounding box.west)+(.4,0)$)}]
+  \fill[white] (-.22,.17)--(-.02,0)--(-.22,-.17)--cycle (.02,.17)--(.22,0)--(.02,-.17)--cycle;\end{scope}}
+\def\aris@bandevent{%
+  \fill[purple!65!magenta] (path picture bounding box.west) -- ($(path picture bounding box.north west)+(.4,0)$)
+    -- ($(path picture bounding box.north west)+(.8,0)$) -- ($(path picture bounding box.south west)+(.8,0)$)
+    -- ($(path picture bounding box.south west)+(.4,0)$) -- cycle;
+  \begin{scope}[shift={($(path picture bounding box.west)+(.45,0)$)}]
+  \draw[white,line width=.8pt] (-.1,-.2)--(-.1,.2); \fill[white] (-.1,.2)--(.2,.13)--(-.1,.03)--cycle;\end{scope}}
+\tikzset{
+  aris theme/.style={aris theme/#1},
+  aris theme/original/.style={epc event/.style={aris o event},epc function/.style={aris o function},
+    epc connector/.style={aris o connector},epc interface/.style={aris o interface},
+    epc flow/.style={-{Stealth[length=2.2mm]}}},
+  aris theme/express/.style={
+    epc event/.style={draw=orange!60!black,signal,signal to=west and east,signal pointer angle=110,
+      top color=yellow!80!orange,bottom color=orange,minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,
+      align=center,inner sep=3pt,font=\small\bfseries,drop shadow={shadow xshift=.5pt,shadow yshift=-.5pt,opacity=.35},
+      path picture={\aris@iconevent}},
+    epc function/.style={draw=green!40!black,rounded corners=1.5pt,top color=lime!70,bottom color=green!60!lime,
+      minimum width=3.2cm,minimum height=1.25cm,text width=2.6cm,align=center,inner sep=4pt,font=\small\bfseries,
+      drop shadow={shadow xshift=.5pt,shadow yshift=-.5pt,opacity=.35},path picture={\aris@iconfun}},
+    epc connector/.style={circle,fill=gray!65,text=white,minimum size=.7cm,inner sep=0pt,font=\small\bfseries},
+    epc interface/.style={draw=gray!70,signal,signal from=nowhere,signal to=east,signal pointer angle=110,
+      top color=white,bottom color=gray!15,minimum width=3.2cm,minimum height=1.15cm,text width=2.3cm,align=center,
+      inner sep=3pt,font=\small\bfseries,drop shadow={shadow xshift=.5pt,shadow yshift=-.5pt,opacity=.3}},
+    epc flow/.style={-{Stealth[length=1.8mm,width=1.5mm]},thin,gray!60!black}},
+  aris theme/architect/.style={
+    epc event/.style={draw=gray!55,signal,signal to=west and east,signal pointer angle=110,fill=white,
+      minimum width=3.8cm,minimum height=1.15cm,text width=2.1cm,align=center,inner sep=3pt,font=\small\bfseries,
+      drop shadow={shadow xshift=.5pt,shadow yshift=-.5pt,opacity=.3},path picture={\aris@bandevent}},
+    epc function/.style={draw=gray!55,fill=white,minimum width=3.8cm,minimum height=1.25cm,text width=2.1cm,
+      align=center,inner sep=4pt,font=\small\bfseries,drop shadow={shadow xshift=.5pt,shadow yshift=-.5pt,opacity=.3},
+      path picture={\aris@bandfun}},
+    epc connector/.style={circle,fill=gray!65,text=white,minimum size=.7cm,inner sep=0pt,font=\small\bfseries},
+    epc interface/.style={draw=gray!55,rounded corners=3pt,top color=white,bottom color=gray!25,
+      minimum width=3.4cm,minimum height=1.4cm,text width=2.4cm,align=center,font=\small\bfseries,
+      drop shadow={shadow xshift=.8pt,shadow yshift=-.8pt,opacity=.3},
+      path picture={\fill[white,draw=gray!55] ($(path picture bounding box.north west)+(.1,-.1)$) rectangle +(.35,-.2);}},
+    epc flow/.style={-{Stealth[length=1.8mm,width=1.5mm]},thin,gray!60!black}}}
+%    \end{macrocode}
 \newenvironment{epc}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
 \newenvironment{eepc}[1][]{\begin{epc}[#1]}{\end{epc}}
 \def\epc@mk#1#2#3#4{\modeltexMake{#1}{#2}{#3}{#4}}
