@@ -6,16 +6,15 @@
 %%
 %% modeltex-aris.dtx  (with options: `package')
 %% 
-%% modeltex-aris -- ARIS / EPC diagrams with TikZ
+%% modeltex-aris -- ARIS / EPC diagrams with TikZ over OMG DD 1.1 (modeltex-base)
 %% Copyright (C) 2026 Geraldo Xexéo
 %% Distributed under the LaTeX Project Public License, version 1.3c or later.
 %% GENERATED FILE: do not edit; change modeltex-aris.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-aris}[2026/12/19 v0.6.0 ARIS diagrams with TikZ (EPC, eEPC, FAD, value chain, house, org chart style)]
-\RequirePackage{modeltex-base}
-\usetikzlibrary{shapes.geometric,shapes.symbols}
-\modeltexDefaultRoute{straight}
+\ProvidesPackage{modeltex-aris}[2026/12/20 v0.7.0 ARIS diagrams over OMG DD 1.1]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.geometric,shapes.symbols,shadows,shadings}
 \def\epc@sym{}
 \tikzset{
   aris o event/.style={draw,signal,signal to=west and east,signal pointer angle=110,fill=magenta!15,
@@ -29,7 +28,6 @@
   epc connector/.style={aris o connector},epc interface/.style={aris o interface},
   aris interface/.style={epc interface},
   epc flow/.style={-{Stealth[length=2.2mm]}}}
-\usetikzlibrary{shadows,shadings}
 \def\aris@P#1#2{($(path picture bounding box.north west)+(#1,#2)$)}
 \def\aris@iconarrow#1{%
   \fill[white] \aris@P{#1}{-.2} circle (.04);
@@ -77,42 +75,7 @@
       minimum width=3.4cm,minimum height=1.4cm,text width=2.4cm,align=center,font=\small\bfseries,
       drop shadow={shadow xshift=.8pt,shadow yshift=-.8pt,opacity=.3},
       path picture={\fill[white,draw=gray!55] ($(path picture bounding box.north west)+(.1,-.1)$) rectangle +(.35,-.2);}},
-    epc flow/.style={-{Stealth[length=1.8mm,width=1.5mm]},thin,gray!60!black}}}
-\newenvironment{epc}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
-\newenvironment{eepc}[1][]{\begin{epc}[#1]}{\end{epc}}
-\def\epc@mk#1#2#3#4{\modeltexMake{#1}{#2}{#3}{#4}}
-\newcommand\EpcEvent[3][]{\epc@mk{epc event}{#1}{#2}{#3}}
-\newcommand\EpcFunction[3][]{\epc@mk{epc function}{#1}{#2}{#3}}
-\newcommand\EpcConnector[3][]{\epc@mk{epc connector}{#1}{#2}{#3}}
-\newcommand\EpcAnd[2][]{\epc@mk{epc connector}{#1}{#2}{$\wedge$}}
-\newcommand\EpcOr[2][]{\epc@mk{epc connector}{#1}{#2}{$\vee$}}
-\newcommand\EpcXor[2][]{\epc@mk{epc connector}{#1}{#2}{$\times$}}
-\newcommand\EpcInterface[3][]{\epc@mk{epc interface}{#1}{#2}{#3}}
-\newcommand\ArisInterface[3][]{\epc@mk{aris interface}{#1}{#2}{#3}}
-\def\aris@lrt{}\def\aris@lstyle{}
-\def\aris@novalue{\pgfkeysnovalue}
-\pgfqkeys{/aris/link}{
-  route/.code={\edef\aris@lrt{\aris@lrt route=#1,}},
-  bend/.code={\edef\aris@lrt{\aris@lrt bend=#1,}},
-  style/.code={\edef\aris@lstyle{\aris@lstyle,\unexpanded{#1}}},
-  .unknown/.code={%
-    \def\aris@val{#1}%
-    \ifx\aris@val\aris@novalue
-      \edef\aris@lstyle{\aris@lstyle,\pgfkeyscurrentname}%
-    \else
-      \edef\aris@lstyle{\aris@lstyle,\pgfkeyscurrentname=\unexpanded{#1}}%
-    \fi}}
-\modeltexLabelInstall{/aris/link}
-\def\aris@link#1#2#3#4#5{%
-  \begingroup
-  \modeltexLabelReset
-  \def\aris@lrt{}\def\aris@lstyle{#1}%
-  \pgfqkeys{/aris/link}{#2}%
-  \edef\aris@opts{\aris@lrt style={\unexpanded\expandafter{\aris@lstyle}}}%
-  \expandafter\modeltexLink\expandafter[\aris@opts]{#3}{#4}{#5}%
-  \endgroup}
-\newcommand\EpcFlow[4][]{\aris@link{epc flow}{#1}{#2}{#3}{#4}}
-\tikzset{
+    epc flow/.style={-{Stealth[length=1.8mm,width=1.5mm]},thin,gray!60!black}},
   aris org unit/.style={draw,ellipse,fill=yellow!35,minimum width=3.3cm,minimum height=1.55cm,text width=2.0cm,
     align=center,inner sep=2pt,font=\small,
     path picture={\draw ([xshift=.46cm]path picture bounding box.south west) -- ([xshift=.46cm]path picture bounding box.north west);}},
@@ -128,30 +91,54 @@
     align=center,inner sep=3pt,font=\small},
   aris chain/.style={draw,signal,signal from=west,signal to=east,signal pointer angle=110,fill=yellow!55,
     minimum width=3.4cm,minimum height=1.35cm,text width=2.2cm,align=center,inner sep=3pt,font=\small\bfseries},
+  aris support/.style={draw,fill=gray!15,minimum width=10cm,minimum height=.9cm,align=center,font=\small\bfseries},
+  aris sub function/.style={epc function,minimum width=2.4cm,text width=1.9cm,minimum height=1cm,font=\footnotesize},
+  aris sub org/.style={aris org unit,minimum width=2.9cm,minimum height=1.2cm,text width=1.9cm,font=\footnotesize},
+  aris product/.style={draw,fill=green!30,minimum width=3.0cm,minimum height=1.1cm,text width=2.4cm,align=center,inner sep=3pt,font=\small},
+  aris sub goal/.style={aris goal,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
+  aris sub product/.style={aris product,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
+  aris tree line/.style={thin},
   aris assign/.style={thin,-},
   aris input/.style={thin,densely dashed,-{Stealth[length=2mm]}},
   aris output/.style={thin,densely dashed,-{Stealth[length=2mm]}},
-  aris view/.style={draw,minimum width=3.4cm,minimum height=1.7cm,align=center,font=\small\bfseries,fill=#1}}
-\newcommand\ArisOrg[3][]{\epc@mk{aris org unit}{#1}{#2}{#3}}
-\newcommand\ArisData[3][]{\epc@mk{aris data}{#1}{#2}{#3}}
-\newcommand\ArisDoc[3][]{\epc@mk{aris doc}{#1}{#2}{#3}}
-\newcommand\ArisDocument[3][]{\epc@mk{aris doc}{#1}{#2}{#3}}
-\newcommand\ArisSystem[3][]{\epc@mk{aris system}{#1}{#2}{#3}}
-\newcommand\ArisGoal[3][]{\epc@mk{aris goal}{#1}{#2}{#3}}
-\newcommand\ArisChain[3][]{\epc@mk{aris chain}{#1}{#2}{#3}}
-\newcommand\ArisAssign[3][]{\aris@link{aris assign}{#1}{#2}{#3}{}}
-\newcommand\ArisAssoc[4][]{\aris@link{aris assign}{#1}{#2}{#3}{#4}}
-\newcommand\ArisInput[4][]{\aris@link{aris input}{#1}{#2}{#3}{#4}}
-\newcommand\ArisOutput[4][]{\aris@link{aris output}{#1}{#2}{#3}{#4}}
+  aris exchange/.style={thin,-{Stealth[length=2mm]}},
+  aris view/.style={draw,minimum width=3.4cm,minimum height=1.7cm,align=center,font=\small\bfseries,fill=#1},
+  aris house arrow/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,gray!70!black}}
+\ModelTeXDeclareDiagramKind{aris/epc}{}
+\NewDocumentEnvironment{epc}{O{}}
+  {\begin{modeltexdiagram}[kind=aris/epc,#1]}
+  {\end{modeltexdiagram}}
+\NewDocumentEnvironment{eepc}{O{}}
+  {\begin{epc}[#1]}
+  {\end{epc}}
+
+\ModelTeXDefineShapeCommand\EpcEvent{aris/event}{epc event}
+\ModelTeXDefineShapeCommand\EpcFunction{aris/function}{epc function}
+\ModelTeXDefineShapeCommand\EpcConnector{aris/connector}{epc connector}
+\NewDocumentCommand\EpcAnd{O{} m}{\EpcConnector[#1]{#2}{$\wedge$}}
+\NewDocumentCommand\EpcOr{O{} m}{\EpcConnector[#1]{#2}{$\vee$}}
+\NewDocumentCommand\EpcXor{O{} m}{\EpcConnector[#1]{#2}{$\times$}}
+\ModelTeXDefineShapeCommand\EpcInterface{aris/interface}{epc interface}
+\NewDocumentCommand\ArisInterface{O{} m +m}{\EpcInterface[#1]{#2}{#3}}
+\ModelTeXDefineShapeCommand\ArisOrg{aris/org}{aris org unit}
+\ModelTeXDefineShapeCommand\ArisData{aris/data}{aris data}
+\ModelTeXDefineShapeCommand\ArisDoc{aris/doc}{aris doc}
+\NewDocumentCommand\ArisDocument{O{} m +m}{\ArisDoc[#1]{#2}{#3}}
+\ModelTeXDefineShapeCommand\ArisSystem{aris/system}{aris system}
+\ModelTeXDefineShapeCommand\ArisGoal{aris/goal}{aris goal}
+\ModelTeXDefineShapeCommand\ArisChain{aris/chain}{aris chain}
+\ModelTeXDefineShapeCommand\ArisSupport{aris/support}{aris support}
+\ModelTeXDefineShapeCommand\ArisProduct{aris/product}{aris product}
+
+\ModelTeXDefineConnectorCommand\EpcFlow{aris/flow}{epc flow}
+\ModelTeXDefineConnectorCommand\ArisAssoc{aris/assoc}{aris assign}
+\NewDocumentCommand\ArisAssign{O{} m m}{\ArisAssoc[#1]{#2}{#3}{}}
+\ModelTeXDefineConnectorCommand\ArisInput{aris/input}{aris input}
+\ModelTeXDefineConnectorCommand\ArisOutput{aris/output}{aris output}
+
 \newcommand\ArisHouseOrg{Organization}\newcommand\ArisHouseData{Data}
 \newcommand\ArisHouseControl{Control}\newcommand\ArisHouseFunction{Function}
 \newcommand\ArisHouseOutput{Output}
-\usetikzlibrary{calc}
-\tikzset{
-  aris support/.style={draw,fill=gray!15,minimum width=10cm,minimum height=.9cm,align=center,font=\small\bfseries},
-  aris sub function/.style={epc function,minimum width=2.4cm,text width=1.9cm,minimum height=1cm,font=\footnotesize},
-  aris tree line/.style={thin}}
-\newcommand\ArisSupport[3][]{\epc@mk{aris support}{#1}{#2}{#3}}
 \newcount\aris@k\newcount\aris@cnt
 \def\aris@each#1#2#3{\@for#2:=#1\do{\ifx#2\@empty\else#3\fi}}
 \def\aris@split#1/#2/#3\relax{\edef\aris@iid{\zap@space#1 \@empty}\def\aris@itxt{#2}}
@@ -169,7 +156,14 @@
   \endgroup}
 \pgfqkeys{/aris/sub}{dir/.store in=\aris@sdir,dx/.store in=\aris@sdx,dy/.store in=\aris@sdy,
   indent/.store in=\aris@sind,node/.store in=\aris@snode}
-\tikzset{aris sub org/.style={aris org unit,minimum width=2.9cm,minimum height=1.2cm,text width=1.9cm,font=\footnotesize}}
+\newcommand\aris@subemit[4]{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\modeltexMake{#1}{#3}{#2}{#4}}}
+    {\modeltexMake{#1}{#3}{#2}{#4}}}
+\newcommand\aris@subline[3]{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#1,#2}{#3}}
+    {#3}}
 \newcommand\ArisSubFunctions[4][]{\begingroup
   \def\aris@sdir{down}\def\aris@sdx{4.6}\def\aris@sdy{1.35}\def\aris@sind{.55}\def\aris@snode{aris sub function}%
   \pgfqkeys{/aris/sub}{#1}%
@@ -186,17 +180,17 @@
     \else
       \pgfmathsetmacro\aris@X{\aris@sdx}\pgfmathsetmacro\aris@Y{((\aris@n+1)/2-\the\aris@k)*\aris@sdy}%
     \fi\fi\fi
-    \edef\aris@do{\noexpand\modeltexMake{\aris@snode}{at={($(#2)+(\aris@X cm,\aris@Y cm)$)}}{#3\the\aris@k}{\unexpanded\expandafter{\aris@item}}}%
+    \edef\aris@do{\noexpand\aris@subemit{\aris@snode}{#3\the\aris@k}{at={($(#2)+(\aris@X cm,\aris@Y cm)$)}}{\unexpanded\expandafter{\aris@item}}}%
     \aris@do
     \ifx\aris@sdir\aris@dd
-      \edef\aris@do{\noexpand\draw[aris tree line] ($(#2.south west)+(.35,0)$) |- (#3\the\aris@k.west);}%
+      \edef\aris@do{\noexpand\aris@subline{#2}{#3\the\aris@k}{\noexpand\draw[aris tree line] ($(#2.south west)+(.35,0)$) |- (#3\the\aris@k.west);}}%
     \else\ifx\aris@sdir\aris@dc
-      \edef\aris@do{\noexpand\draw[aris tree line] (#2.south) |- (#3\the\aris@k.west);}%
+      \edef\aris@do{\noexpand\aris@subline{#2}{#3\the\aris@k}{\noexpand\draw[aris tree line] (#2.south) |- (#3\the\aris@k.west);}}%
     \else\ifx\aris@sdir\aris@dr
-      \edef\aris@do{\noexpand\path ($(#2.south)!.5!(#3\the\aris@k.north)$) coordinate (aris@m#3\the\aris@k);
-        \noexpand\draw[aris tree line] (#2.south) -- (#2.south |- aris@m#3\the\aris@k) -| (#3\the\aris@k.north);}%
+      \edef\aris@do{\noexpand\aris@subline{#2}{#3\the\aris@k}{\noexpand\path ($(#2.south)!.5!(#3\the\aris@k.north)$) coordinate (aris@m#3\the\aris@k);
+        \noexpand\draw[aris tree line] (#2.south) -- (#2.south |- aris@m#3\the\aris@k) -| (#3\the\aris@k.north);}}%
     \else
-      \edef\aris@do{\noexpand\draw[aris tree line] (#2.east) -| ($(#2.east)!.5!(#3\the\aris@k.west)$) |- (#3\the\aris@k.west);}%
+      \edef\aris@do{\noexpand\aris@subline{#2}{#3\the\aris@k}{\noexpand\draw[aris tree line] (#2.east) -| ($(#2.east)!.5!(#3\the\aris@k.west)$) |- (#3\the\aris@k.west);}}%
     \fi\fi\fi
     \aris@do}%
   \endgroup}
@@ -235,17 +229,13 @@
   \expandafter\aris@fadput\expandafter\ArisData\expandafter{\aris@fdata}{r}{0}{\aris@nr}
   \expandafter\aris@fadput\expandafter\ArisDoc\expandafter{\aris@fdoc}{r}{\aris@nrd}{\aris@nr}
   \endgroup}
-\tikzset{
-  aris product/.style={draw,fill=green!30,minimum width=3.0cm,minimum height=1.1cm,text width=2.4cm,align=center,inner sep=3pt,font=\small},
-  aris sub goal/.style={aris goal,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
-  aris sub product/.style={aris product,minimum width=2.6cm,text width=2.0cm,minimum height=1cm,font=\footnotesize},
-  aris exchange/.style={thin,-{Stealth[length=2mm]}}}
-\newcommand\ArisProduct[3][]{\epc@mk{aris product}{#1}{#2}{#3}}
 \newcommand\ArisPAD[3][]{\begingroup\def\aris@fadc{\ArisProduct}\ArisFAD[#1]{#2}{#3}\endgroup}
-\newcommand\ArisExchange[4][]{%
-  \edef\aris@do{\noexpand\draw[aris exchange] (#2) to[#1] node[midway,aris sub product,fill=green!30]{\unexpanded{#4}} (#3);}%
-  \aris@do}
-\tikzset{aris house arrow/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},thick,gray!70!black}}
+\NewDocumentCommand\ArisExchange{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ArisExchange[#1]{#2}{#3}{#4}}}
+    {\begingroup\modeltexAnchor\aris@ea{#2}\modeltexAnchor\aris@eb{#3}%
+     \edef\aris@do{\noexpand\draw[aris exchange] (\aris@ea) to[#1] node[midway,aris sub product,fill=green!30]{\unexpanded{#4}} (\aris@eb);}%
+     \aris@do\endgroup}}
 \newenvironment{arishouse}[1][]{\begingroup\tikzpicture[#1]
   \node[aris view=yellow!35,minimum width=13.4cm] (hOrg) at (0,3.9) {\ArisHouseOrg};
   \node[aris view=cyan!15] (hData) at (-4.6,1.4) {\ArisHouseData};
